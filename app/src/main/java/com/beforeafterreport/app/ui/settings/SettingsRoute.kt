@@ -13,6 +13,10 @@ import androidx.lifecycle.repeatOnLifecycle
 fun SettingsRoute(
     onBack: () -> Unit,
     onOpenCompany: () -> Unit,
+    onReplay: () -> Unit = {},
+    onLanguage: () -> Unit = {},
+    onReview: () -> Unit = {},
+    onPaywall: (String) -> Unit = {},
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -21,6 +25,17 @@ fun SettingsRoute(
         onBack = onBack,
         onOpenCompany = onOpenCompany,
         onRestore = viewModel::restorePurchases,
+        onPaper = viewModel::setPaper,
+        onTheme = viewModel::setTheme,
+        onHideSamples = viewModel::setHideSamples,
+        onReplay = {
+            viewModel.replayFirstLaunch()
+            onReplay()
+        },
+        onLanguage = onLanguage,
+        onReview = onReview,
+        onBackup = { viewModel.exportBackup() },
+        onPaywall = { onPaywall("PLAN") },
     )
 }
 

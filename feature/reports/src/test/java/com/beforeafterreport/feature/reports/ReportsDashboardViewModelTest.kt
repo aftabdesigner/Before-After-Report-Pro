@@ -123,10 +123,15 @@ class ReportsDashboardViewModelTest {
             ),
         )
         val analytics = mockk<FirebaseLogUtils>(relaxed = true)
+        val preferences = mockk<com.beforeafterreport.core.database.datastore.AppPreferences>(relaxed = true)
+        every { preferences.hideSamples } returns MutableStateFlow(false)
+        every { repository.observeCompany() } returns MutableStateFlow(null)
+        coEvery { repository.getPairs(any()) } returns emptyList()
         coEvery { analytics.logEvent(any(), any()) } returns Unit
         return ReportsDashboardViewModel(
             repository = repository,
             entitlementRepository = entitlement,
+            preferences = preferences,
             analytics = analytics,
             io = dispatcher,
         )

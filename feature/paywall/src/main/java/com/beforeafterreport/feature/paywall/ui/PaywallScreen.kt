@@ -41,7 +41,7 @@ fun PaywallScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Before & After Pro") },
+                title = { Text("PDF Work Report Pro") },
                 actions = {
                     IconButton(onClick = onClose) {
                         Icon(Icons.Filled.Close, contentDescription = "Close")
@@ -59,7 +59,13 @@ fun PaywallScreen(
         ) {
             item(key = "hero", contentType = "hero") {
                 Column {
-                    Text("Keep the job moving", style = MaterialTheme.typography.headlineMedium)
+                    val headline = when (state.reason.uppercase()) {
+                        "LIMIT", "FREE_REPORT_LIMIT" -> "Keep every job on file."
+                        "TEMPLATE", "TRADE_TEMPLATES", "CUSTOM_TEMPLATE" -> "Unlock every field kit."
+                        "BRAND", "COMPANY_LOGO", "REMOVE_FOOTER" -> "Put your company on every PDF."
+                        else -> "Upgrade to PDF Work Report Pro"
+                    }
+                    Text(headline, style = MaterialTheme.typography.headlineMedium)
                     Spacer(Modifier.height(8.dp))
                     Text(
                         "Pro unlocks unlimited reports, every trade template, custom templates, company logo branding, multi-pair batch reports, and a clean PDF without the free-tier footer.",

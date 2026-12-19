@@ -20,6 +20,13 @@ data class ReportEntity(
     val technicianName: String,
     val clientSignaturePath: String?,
     val technicianSignaturePath: String?,
+    val referenceNumber: String = "",
+    val jobDate: Long = 0L,
+    val isSample: Boolean = false,
+    val usesSamplePhotos: Boolean = false,
+    val checklistJson: String = "[]",
+    val signedAt: Long? = null,
+    val signedName: String = "",
 )
 
 @Entity(
@@ -45,6 +52,11 @@ data class PhotoPairEntity(
     val capturedAt: Long?,
     val latitude: Double?,
     val longitude: Double?,
+    val areaLabel: String = "",
+    val caption: String = "",
+    val beforeOriginalPath: String? = null,
+    val afterOriginalPath: String? = null,
+    val usesSamplePhotos: Boolean = false,
 )
 
 @Entity(
@@ -76,6 +88,9 @@ data class TradeTemplateEntity(
     val isCustom: Boolean,
     val isFree: Boolean,
     val sortOrder: Int,
+    val zonesJson: String = "[]",
+    val checklistJson: String = "[]",
+    val iconKey: String = "handyman",
 )
 
 @Entity(tableName = "company_profile")

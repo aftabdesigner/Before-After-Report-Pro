@@ -41,4 +41,11 @@ class PdfLayoutMathTest {
         val stacked = PdfLayoutMath.pairBlockHeight(sideBySide = false, photoHeight = 150f)
         assertThat(stacked).isGreaterThan(side)
     }
+
+    @Test
+    fun twelvePairs_paginateToThirteenPages() {
+        assertThat(PdfLayoutMath.pageCountForPairs(12)).isEqualTo(13)
+        assertThat(PdfLayoutMath.pageCountForPairs(1)).isEqualTo(2)
+        assertThat(PdfLayoutMath.pageCountForPairs(20)).isEqualTo(13)
+    }
 }

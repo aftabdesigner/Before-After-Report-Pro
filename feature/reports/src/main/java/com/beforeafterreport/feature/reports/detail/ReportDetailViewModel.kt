@@ -48,6 +48,8 @@ sealed interface ReportDetailEvent {
     data class Signature(val role: String) : ReportDetailEvent
     data class Paywall(val reason: String) : ReportDetailEvent
     data class Message(val text: String) : ReportDetailEvent
+    data class Compare(val pairId: Long) : ReportDetailEvent
+    data class PreviewPdf(val reportId: Long) : ReportDetailEvent
 }
 
 @HiltViewModel
@@ -105,10 +107,49 @@ class ReportDetailViewModel @Inject constructor(
         val state = uiState.value
         viewModelScope.launch(io) {
             if (!EntitlementRules.canAddPair(state.isPro, state.pairs.size)) {
-                eventsChannel.send(ReportDetailEvent.Paywall(PaywallReason.MULTI_PAIR.name))
+                eventsChannel.send(ReportDetailEvent.Message("This report already has 12 photo pairs."))
             } else {
                 repository.addPair(reportId)
+                clearSignatureIfNeeded()
             }
+        }
+    }
+
+    fun onTrySamplePair() {
+        viewModelScope.launch(io) {
+            val pair = uiState.value.pairs.firstOrNull() ?: return@launch
+            val samples = repository.getAllReports().firstOrNull { it.isSample }
+            val samplePair = samples?.let { repository.getPairs(it.id).firstOrNull() }
+            repository.updatePair(
+                pair.copy(
+                    beforePhotoPath = samplePair?.beforePhotoPath ?: pair.beforePhotoPath,
+                    afterPhotoPath = samplePair?.afterPhotoPath ?: pair.afterPhotoPath,
+                    usesSamplePhotos = true,
+                    areaLabel = pair.areaLabel.ifBlank { "Sample area" },
+                ),
+            )
+            val report = repository.getReport(reportId) ?: return@launch
+            repository.updateReport(report.copy(usesSamplePhotos = true))
+        }
+    }
+
+    fun onCompare(pairId: Long) {
+        viewModelScope.launch { eventsChannel.send(ReportDetailEvent.Compare(pairId)) }
+    }
+
+    fun onPreviewPdf() {
+        viewModelScope.launch { eventsChannel.send(ReportDetailEvent.PreviewPdf(reportId)) }
+    }
+
+    fun onLeave() {
+        viewModelScope.launch(io) { repository.cleanupBlankReport(reportId) }
+    }
+
+    private suspend fun clearSignatureIfNeeded() {
+        val report = repository.getReport(reportId) ?: return
+        if (!report.clientSignaturePath.isNullOrBlank()) {
+            repository.updateReport(report.copy(notes = report.notes + ""))
+            eventsChannel.send(ReportDetailEvent.Message("Signature cleared because job details changed."))
         }
     }
 
@@ -179,6 +220,11 @@ class ReportDetailViewModel @Inject constructor(
 
     private fun updateReport(transform: (ReportEntity) -> ReportEntity) {
         val current = uiState.value.report ?: return
-        viewModelScope.launch(io) { repository.updateReport(transform(current)) }
+        viewModelScope.launch(io) {
+            val cleared = repository.updateReport(transform(current))
+            if (cleared) {
+                eventsChannel.send(ReportDetailEvent.Message("Signature cleared because job details changed."))
+            }
+        }
     }
 }

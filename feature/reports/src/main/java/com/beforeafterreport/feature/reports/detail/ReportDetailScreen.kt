@@ -52,6 +52,9 @@ fun ReportDetailScreen(
     onAnnotate: (Long, String) -> Unit,
     onSignature: (String) -> Unit,
     onExport: (Boolean) -> Unit,
+    onTrySample: () -> Unit = {},
+    onCompare: (Long) -> Unit = {},
+    onPreviewPdf: () -> Unit = {},
 ) {
     Scaffold(
         topBar = {
@@ -91,18 +94,44 @@ fun ReportDetailScreen(
                         .padding(horizontal = 16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
+                    item(key = "progress", contentType = "progress") {
+                        val signed = !report.clientSignaturePath.isNullOrBlank()
+                        val complete = state.pairs.count { !it.beforePhotoPath.isNullOrBlank() && !it.afterPhotoPath.isNullOrBlank() }
+                        val label = when {
+                            signed -> "SIGNED"
+                            complete > 0 && complete == state.pairs.size -> "READY FOR REVIEW"
+                            state.pairs.any { !it.beforePhotoPath.isNullOrBlank() } -> "MATCH THE PAIR"
+                            else -> "START WITH PHOTOS"
+                        }
+                        val progress = when (label) {
+                            "SIGNED" -> 1f
+                            "READY FOR REVIEW" -> 0.8f
+                            "MATCH THE PAIR" -> 0.5f
+                            else -> 0.2f
+                        }
+                        com.beforeafterreport.core.designsystem.component.FlowProgressBanner(
+                            stateLabel = label,
+                            progress = progress,
+                            samplePrefix = report.isSample || report.usesSamplePhotos,
+                        )
+                    }
                     item(key = "fields", contentType = "fields") {
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             OutlinedTextField(report.title, onTitleChange, Modifier.fillMaxWidth(), label = { Text("Job title") })
                             OutlinedTextField(report.clientName, onClientNameChange, Modifier.fillMaxWidth(), label = { Text("Client") })
                             OutlinedTextField(report.clientAddress, onClientAddressChange, Modifier.fillMaxWidth(), label = { Text("Address") })
+                            OutlinedTextField(report.referenceNumber, { }, Modifier.fillMaxWidth(), label = { Text("Reference") }, enabled = false)
                             OutlinedTextField(report.technicianName, onTechnicianChange, Modifier.fillMaxWidth(), label = { Text("Technician") })
                             OutlinedTextField(report.notes, onNotesChange, Modifier.fillMaxWidth(), label = { Text("Notes") }, minLines = 3)
+                            OutlinedButton(onClick = onTrySample, modifier = Modifier.fillMaxWidth()) { Text("Try a sample pair") }
                         }
                     }
                     items(state.pairs, key = { it.id }, contentType = { "pair" }) { pair ->
                         ReportCard {
-                            Text("Photo pair ${pair.sortOrder + 1}", style = MaterialTheme.typography.titleMedium)
+                            Text(pair.areaLabel.ifBlank { "Photo pair ${pair.sortOrder + 1}" }, style = MaterialTheme.typography.titleMedium)
+                            if (!pair.beforePhotoPath.isNullOrBlank() && !pair.afterPhotoPath.isNullOrBlank()) {
+                                OutlinedButton(onClick = { onCompare(pair.id) }) { Text("Compare") }
+                            }
                             Spacer(Modifier.height(8.dp))
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                                 PairPhotoSlot(
@@ -148,10 +177,15 @@ fun ReportDetailScreen(
                                 Text(state.errorMessage, color = MaterialTheme.colorScheme.error)
                             }
                             Button(
+                                onClick = onPreviewPdf,
+                                enabled = !state.isExporting,
+                                modifier = Modifier.fillMaxWidth(),
+                            ) { Text("Preview PDF") }
+                            Button(
                                 onClick = { onExport(false) },
                                 enabled = !state.isExporting,
                                 modifier = Modifier.fillMaxWidth(),
-                            ) { Text(if (state.isExporting) "Exporting…" else "Export & Share PDF") }
+                            ) { Text(if (state.isExporting) "Exporting…" else "Share PDF") }
                             if (!state.isPro) {
                                 OutlinedButton(
                                     onClick = { onExport(true) },

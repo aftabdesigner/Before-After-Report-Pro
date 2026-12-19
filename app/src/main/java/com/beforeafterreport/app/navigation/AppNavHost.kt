@@ -1,12 +1,21 @@
 package com.beforeafterreport.app.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import com.beforeafterreport.app.ui.compare.CompareRoute as CompareScreenRoute
+import com.beforeafterreport.app.ui.home.HomeShell
+import com.beforeafterreport.app.ui.home.HomeTab
+import com.beforeafterreport.app.ui.onboarding.OnboardingRoute as OnboardingScreenRoute
+import com.beforeafterreport.app.ui.pdf.PdfPreviewRoute
 import com.beforeafterreport.app.ui.settings.CompanyProfileRoute
-import com.beforeafterreport.app.ui.settings.SettingsRoute
+import com.beforeafterreport.app.ui.settings.ReviewActivityRoute
 import com.beforeafterreport.app.ui.splash.SplashRoute
 import com.beforeafterreport.feature.annotate.navigation.AnnotateRoute
 import com.beforeafterreport.feature.annotate.navigation.SignatureRoute
@@ -17,31 +26,57 @@ import com.beforeafterreport.feature.capture.ui.CaptureRoute as CaptureScreenRou
 import com.beforeafterreport.feature.paywall.navigation.PaywallRoute
 import com.beforeafterreport.feature.paywall.ui.PaywallRoute as PaywallScreenRoute
 import com.beforeafterreport.feature.reports.detail.ReportDetailRoute as ReportDetailScreenRoute
-import com.beforeafterreport.feature.reports.dashboard.ReportsDashboardRoute as ReportsDashboardScreenRoute
 import com.beforeafterreport.feature.reports.navigation.ReportDetailRoute
 import com.beforeafterreport.feature.reports.navigation.ReportsDashboardRoute
-import com.beforeafterreport.feature.templates.navigation.TemplatesRoute
-import com.beforeafterreport.feature.templates.ui.TemplatesRoute as TemplatesScreenRoute
 
 @Composable
 fun AppNavHost() {
     val navController = rememberNavController()
+    var tab by remember { mutableStateOf(HomeTab.Reports) }
     NavHost(navController = navController, startDestination = SplashRoute) {
         composable<SplashRoute> {
             SplashRoute(
-                onFinished = {
+                onOnboarding = {
+                    navController.navigate(OnboardingRoute) {
+                        popUpTo(SplashRoute) { inclusive = true }
+                    }
+                },
+                onReports = {
                     navController.navigate(ReportsDashboardRoute) {
                         popUpTo(SplashRoute) { inclusive = true }
                     }
                 },
             )
         }
+        composable<OnboardingRoute> {
+            OnboardingScreenRoute(
+                onFinishedToReports = {
+                    navController.navigate(ReportsDashboardRoute) {
+                        popUpTo(OnboardingRoute) { inclusive = true }
+                    }
+                },
+                onFinishedToEditor = { id ->
+                    navController.navigate(ReportsDashboardRoute) {
+                        popUpTo(OnboardingRoute) { inclusive = true }
+                    }
+                    navController.navigate(ReportDetailRoute(id))
+                },
+            )
+        }
         composable<ReportsDashboardRoute> {
-            ReportsDashboardScreenRoute(
+            HomeShell(
+                tab = tab,
+                onTab = { tab = it },
                 onOpenReport = { id -> navController.navigate(ReportDetailRoute(id)) },
-                onOpenTemplates = { navController.navigate(TemplatesRoute) },
                 onOpenPaywall = { reason -> navController.navigate(PaywallRoute(reason)) },
-                onOpenSettings = { navController.navigate(SettingsRoute) },
+                onOpenCompany = { navController.navigate(CompanyProfileRoute) },
+                onReplay = {
+                    navController.navigate(OnboardingRoute) {
+                        popUpTo(ReportsDashboardRoute) { inclusive = true }
+                    }
+                },
+                onLanguage = { navController.navigate(OnboardingRoute) },
+                onReview = { navController.navigate(ReviewActivityRoute) },
             )
         }
         composable<ReportDetailRoute> { entry ->
@@ -52,17 +87,8 @@ fun AppNavHost() {
                 onAnnotate = { pairId, side -> navController.navigate(AnnotateRoute(pairId, side)) },
                 onSignature = { role -> navController.navigate(SignatureRoute(route.reportId, role)) },
                 onPaywall = { reason -> navController.navigate(PaywallRoute(reason)) },
-            )
-        }
-        composable<TemplatesRoute> {
-            TemplatesScreenRoute(
-                onBack = { navController.popBackStack() },
-                onReportCreated = { id ->
-                    navController.navigate(ReportDetailRoute(id)) {
-                        popUpTo(ReportsDashboardRoute)
-                    }
-                },
-                onPaywall = { reason -> navController.navigate(PaywallRoute(reason)) },
+                onCompare = { pairId -> navController.navigate(CompareRoute(pairId)) },
+                onPreviewPdf = { id -> navController.navigate(PdfPreviewRoute(id)) },
             )
         }
         composable<CaptureRoute> {
@@ -80,17 +106,20 @@ fun AppNavHost() {
         composable<PaywallRoute> {
             PaywallScreenRoute(onClose = { navController.popBackStack() })
         }
-        composable<SettingsRoute> {
-            SettingsRoute(
-                onBack = { navController.popBackStack() },
-                onOpenCompany = { navController.navigate(CompanyProfileRoute) },
-            )
-        }
         composable<CompanyProfileRoute> {
             CompanyProfileRoute(
                 onBack = { navController.popBackStack() },
                 onPaywall = { reason -> navController.navigate(PaywallRoute(reason)) },
             )
+        }
+        composable<CompareRoute> {
+            CompareScreenRoute(onBack = { navController.popBackStack() })
+        }
+        composable<PdfPreviewRoute> {
+            PdfPreviewRoute(onBack = { navController.popBackStack() })
+        }
+        composable<ReviewActivityRoute> {
+            ReviewActivityRoute(onBack = { navController.popBackStack() })
         }
     }
 }

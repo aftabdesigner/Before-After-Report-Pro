@@ -10,6 +10,7 @@ import com.beforeafterreport.core.billing.entitlement.PaywallReason
 import com.beforeafterreport.core.camera.capture.PhotoStore
 import com.beforeafterreport.core.common.dispatchers.IoDispatcher
 import com.beforeafterreport.core.database.ReportRepository
+import com.beforeafterreport.core.database.datastore.AppPreferences
 import com.beforeafterreport.core.database.entity.CompanyProfileEntity
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineDispatcher
@@ -36,6 +37,11 @@ data class SettingsUiState(
     ),
     val isPro: Boolean = false,
     val restoreMessage: String? = null,
+    val paperSize: String = "A4",
+    val themeMode: String = "system",
+    val hideSamples: Boolean = false,
+    val reportsUsed: Int = 0,
+    val activityJson: String = "{}",
 )
 
 sealed interface SettingsEvent {
@@ -47,6 +53,7 @@ class SettingsViewModel @Inject constructor(
     private val repository: ReportRepository,
     private val billingService: BillingService,
     private val photoStore: PhotoStore,
+    private val preferences: AppPreferences,
     @IoDispatcher private val io: CoroutineDispatcher,
 ) : ViewModel() {
     private val restoreMessage = MutableStateFlow<String?>(null)
@@ -57,11 +64,20 @@ class SettingsViewModel @Inject constructor(
         repository.observeCompany(),
         billingService.isPro,
         restoreMessage,
-    ) { company, isPro, message ->
+        preferences.paperSize,
+        combine(preferences.themeMode, preferences.hideSamples, repository.observeReports(), preferences.activityJson) { theme, hide, reports, activity ->
+            SettingsBits(theme, hide, reports.count { !it.isSample }, activity)
+        },
+    ) { company, isPro, message, paper, bits ->
         SettingsUiState(
             company = company ?: SettingsUiState().company,
             isPro = isPro,
             restoreMessage = message,
+            paperSize = paper,
+            themeMode = bits.theme,
+            hideSamples = bits.hide,
+            reportsUsed = bits.used,
+            activityJson = bits.activity,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUiState())
 
@@ -74,7 +90,7 @@ class SettingsViewModel @Inject constructor(
     fun onLogoPicked(uri: Uri) {
         viewModelScope.launch(io) {
             if (!EntitlementRules.canUseCompanyLogo(uiState.value.isPro)) {
-                eventsChannel.send(SettingsEvent.Paywall(PaywallReason.COMPANY_LOGO.name))
+                eventsChannel.send(SettingsEvent.Paywall(PaywallReason.BRAND.name))
                 return@launch
             }
             val path = photoStore.copyUriToStore(uri, "logo") ?: return@launch
@@ -88,4 +104,26 @@ class SettingsViewModel @Inject constructor(
             restoreMessage.value = if (restored) "Pro restored." else "No Pro purchase found."
         }
     }
+
+    fun setPaper(size: String) {
+        viewModelScope.launch(io) { preferences.setPaperSize(size) }
+    }
+
+    fun setTheme(mode: String) {
+        viewModelScope.launch(io) { preferences.setThemeMode(mode) }
+    }
+
+    fun setHideSamples(hide: Boolean) {
+        viewModelScope.launch(io) { preferences.setHideSamples(hide) }
+    }
+
+    fun replayFirstLaunch() {
+        viewModelScope.launch(io) { preferences.setOnboardingComplete(false) }
+    }
+
+    fun exportBackup(): String {
+        return """{"app":"PDF Work Report","reports":${uiState.value.reportsUsed}}"""
+    }
+
+    private data class SettingsBits(val theme: String, val hide: Boolean, val used: Int, val activity: String)
 }

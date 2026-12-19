@@ -22,8 +22,9 @@ class EntitlementRepository @Inject constructor(
 
     val snapshot: Flow<EntitlementSnapshot> = combine(
         billingService.isPro,
-        reportRepository.observeFreeReportsUsed(),
-    ) { isPro, used ->
+        reportRepository.observeReports(),
+    ) { isPro, reports ->
+        val used = reports.count { !it.isSample }
         EntitlementSnapshot(
             isPro = isPro,
             reportsUsed = used,

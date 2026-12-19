@@ -52,10 +52,17 @@ class ReportRepository @Inject constructor(
     suspend fun annotationsForPairSide(pairId: Long, side: String): List<AnnotationEntity> =
         withContext(io) { annotationDao.getForPairSide(pairId, side) }
 
+    suspend fun activeNonSampleCount(): Int = withContext(io) { reportDao.countActiveNonSample() }
+
+    suspend fun getAllReports(): List<ReportEntity> = withContext(io) { reportDao.getAll() }
+
     suspend fun createReport(
         title: String,
         tradeTemplateId: Long?,
         tradeName: String,
+        zones: List<String> = emptyList(),
+        checklistJson: String = "[]",
+        isSample: Boolean = false,
     ): Long = withContext(io) {
         val now = System.currentTimeMillis()
         val id = reportDao.insert(
@@ -72,27 +79,80 @@ class ReportRepository @Inject constructor(
                 technicianName = "",
                 clientSignaturePath = null,
                 technicianSignaturePath = null,
+                jobDate = now,
+                isSample = isSample,
+                checklistJson = checklistJson,
             ),
         )
-        photoPairDao.insert(
-            PhotoPairEntity(
-                reportId = id,
-                sortOrder = 0,
-                beforePhotoPath = null,
-                afterPhotoPath = null,
-                beforeCaption = "Before",
-                afterCaption = "After",
-                capturedAt = null,
-                latitude = null,
-                longitude = null,
-            ),
-        )
-        preferences.incrementFreeReportsUsed()
+        val labels = zones.ifEmpty { listOf("Area 1") }
+        labels.forEachIndexed { index, zone ->
+            photoPairDao.insert(
+                PhotoPairEntity(
+                    reportId = id,
+                    sortOrder = index,
+                    beforePhotoPath = null,
+                    afterPhotoPath = null,
+                    beforeCaption = "Before",
+                    afterCaption = "After",
+                    capturedAt = null,
+                    latitude = null,
+                    longitude = null,
+                    areaLabel = zone,
+                ),
+            )
+        }
         id
     }
 
-    suspend fun updateReport(entity: ReportEntity) = withContext(io) {
-        reportDao.update(entity.copy(updatedAt = System.currentTimeMillis()))
+    suspend fun updateReport(entity: ReportEntity): Boolean = withContext(io) {
+        val previous = reportDao.getById(entity.id)
+        val cleared = previous != null && ReportRules.shouldClearSignature(previous, entity)
+        val next = if (cleared) {
+            entity.copy(
+                clientSignaturePath = null,
+                signedAt = null,
+                signedName = "",
+                status = ReportStatus.DRAFT,
+                updatedAt = System.currentTimeMillis(),
+            )
+        } else {
+            entity.copy(updatedAt = System.currentTimeMillis())
+        }
+        reportDao.update(next)
+        cleared
+    }
+
+    suspend fun cleanupBlankReport(id: Long): Boolean = withContext(io) {
+        val report = reportDao.getById(id) ?: return@withContext false
+        val pairs = photoPairDao.getForReport(id)
+        if (ReportRules.isBlankDraft(report, pairs)) {
+            reportDao.delete(id)
+            true
+        } else {
+            false
+        }
+    }
+
+    suspend fun duplicateReport(id: Long): Long? = withContext(io) {
+        val source = reportDao.getById(id) ?: return@withContext null
+        val now = System.currentTimeMillis()
+        val newId = reportDao.insert(
+            source.copy(
+                id = 0,
+                title = "${source.title} copy",
+                status = ReportStatus.DRAFT,
+                createdAt = now,
+                updatedAt = now,
+                clientSignaturePath = null,
+                technicianSignaturePath = null,
+                signedAt = null,
+                isSample = false,
+            ),
+        )
+        photoPairDao.getForReport(id).forEach { pair ->
+            photoPairDao.insert(pair.copy(id = 0, reportId = newId))
+        }
+        newId
     }
 
     suspend fun deleteReport(id: Long) = withContext(io) { reportDao.delete(id) }
@@ -166,6 +226,8 @@ class ReportRepository @Inject constructor(
 
 object ReportStatus {
     const val DRAFT = "DRAFT"
+    const val SIGNED = "SIGNED"
+    const val SENT = "SENT"
     const val COMPLETE = "COMPLETE"
 }
 

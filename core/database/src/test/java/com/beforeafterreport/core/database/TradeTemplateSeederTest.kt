@@ -6,25 +6,25 @@ import org.junit.Test
 
 class TradeTemplateSeederTest {
     @Test
-    fun starterTemplates_includeSixNamedTrades() {
+    fun starterTemplates_includeNineCoreTrades() {
         val names = TradeTemplateSeeder.STARTER_TEMPLATES.map { it.name }
         assertThat(names).containsExactly(
-            "Pressure Washing",
-            "Auto Detailing",
-            "Cleaning Service",
-            "Roofing & Gutter",
+            "Pressure washing",
+            "Auto detailing",
             "Landscaping",
-            "General / Handyman",
+            "Cleaning",
+            "HVAC service",
+            "Roofing",
+            "Remodeling",
+            "Pest control",
+            "Handyman",
         ).inOrder()
     }
 
     @Test
-    fun freeTier_includesGeneralPlusTwoStarters() {
-        val free = TradeTemplateSeeder.STARTER_TEMPLATES.filter { it.isFree }.map { it.name }
-        assertThat(free).containsExactly(
-            "Pressure Washing",
-            "Auto Detailing",
-            "General / Handyman",
-        )
+    fun pressureWashing_hasFourZones() {
+        val kit = TradeTemplateSeeder.STARTER_TEMPLATES.first { it.name == "Pressure washing" }
+        assertThat(kit.zonesJson).contains("Driveway")
+        assertThat(kit.zonesJson).contains("Patio")
     }
 }

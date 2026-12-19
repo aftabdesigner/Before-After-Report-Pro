@@ -26,6 +26,12 @@ interface ReportDao {
     @Query("SELECT COUNT(*) FROM reports")
     suspend fun count(): Int
 
+    @Query("SELECT COUNT(*) FROM reports WHERE isSample = 0")
+    suspend fun countActiveNonSample(): Int
+
+    @Query("SELECT * FROM reports ORDER BY updatedAt DESC")
+    suspend fun getAll(): List<ReportEntity>
+
     @Query(
         """
         SELECT * FROM reports
@@ -33,6 +39,7 @@ interface ReportDao {
            OR clientName LIKE '%' || :query || '%'
            OR clientAddress LIKE '%' || :query || '%'
            OR tradeName LIKE '%' || :query || '%'
+           OR referenceNumber LIKE '%' || :query || '%'
         ORDER BY updatedAt DESC
         """,
     )

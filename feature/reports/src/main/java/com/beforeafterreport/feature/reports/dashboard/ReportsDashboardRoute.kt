@@ -35,8 +35,11 @@ fun ReportsDashboardRoute(
         state = state,
         onQueryChange = viewModel::onQueryChange,
         onTradeFilter = viewModel::onTradeFilter,
+        onStatusFilter = viewModel::onStatusFilter,
         onReportClick = viewModel::onReportClick,
         onNewReport = viewModel::onNewReport,
+        onDuplicate = viewModel::onDuplicate,
+        onDelete = viewModel::onDelete,
         onSettings = viewModel::onSettings,
     )
 }

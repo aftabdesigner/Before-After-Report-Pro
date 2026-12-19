@@ -12,6 +12,11 @@ data class PdfRect(
 
 data class FittedSize(val width: Float, val height: Float)
 
+enum class PaperSize(val width: Float, val height: Float) {
+    A4(595f, 842f),
+    US_LETTER(612f, 792f),
+}
+
 object PdfLayoutMath {
     const val PAGE_WIDTH = 595f
     const val PAGE_HEIGHT = 842f
@@ -20,13 +25,16 @@ object PdfLayoutMath {
     const val FOOTER_HEIGHT = 28f
     const val PAIR_GAP = 12f
     const val CAPTION_HEIGHT = 18f
+    const val MAX_PAIRS = 12
 
-    fun contentWidth(): Float = PAGE_WIDTH - (MARGIN * 2)
+    fun pageSize(paper: PaperSize): Pair<Float, Float> = paper.width to paper.height
+
+    fun contentWidth(pageWidth: Float = PAGE_WIDTH): Float = pageWidth - (MARGIN * 2)
 
     fun contentTop(): Float = MARGIN + HEADER_HEIGHT
 
-    fun contentBottom(showFooter: Boolean): Float =
-        PAGE_HEIGHT - MARGIN - if (showFooter) FOOTER_HEIGHT else 0f
+    fun contentBottom(showFooter: Boolean, pageHeight: Float = PAGE_HEIGHT): Float =
+        pageHeight - MARGIN - if (showFooter) FOOTER_HEIGHT else 0f
 
     fun fitInside(srcWidth: Float, srcHeight: Float, maxWidth: Float, maxHeight: Float): FittedSize {
         if (srcWidth <= 0f || srcHeight <= 0f || maxWidth <= 0f || maxHeight <= 0f) {
@@ -39,9 +47,10 @@ object PdfLayoutMath {
     fun sideBySidePhotoRects(
         top: Float,
         photoHeight: Float,
+        pageWidth: Float = PAGE_WIDTH,
     ): Pair<PdfRect, PdfRect> {
         val gap = PAIR_GAP
-        val width = (contentWidth() - gap) / 2f
+        val width = (contentWidth(pageWidth) - gap) / 2f
         val left = PdfRect(MARGIN, top, MARGIN + width, top + photoHeight)
         val right = PdfRect(MARGIN + width + gap, top, MARGIN + width + gap + width, top + photoHeight)
         return left to right
@@ -50,8 +59,9 @@ object PdfLayoutMath {
     fun stackedPhotoRects(
         top: Float,
         photoHeight: Float,
+        pageWidth: Float = PAGE_WIDTH,
     ): Pair<PdfRect, PdfRect> {
-        val width = contentWidth()
+        val width = contentWidth(pageWidth)
         val first = PdfRect(MARGIN, top, MARGIN + width, top + photoHeight)
         val secondTop = top + photoHeight + CAPTION_HEIGHT + PAIR_GAP
         val second = PdfRect(MARGIN, secondTop, MARGIN + width, secondTop + photoHeight)
@@ -66,5 +76,16 @@ object PdfLayoutMath {
         }
     }
 
-    fun signatureBlockTop(showFooter: Boolean): Float = contentBottom(showFooter) - 88f
+    fun signatureBlockTop(showFooter: Boolean, pageHeight: Float = PAGE_HEIGHT): Float =
+        contentBottom(showFooter, pageHeight) - 88f
+
+    /**
+     * Cover page + one page per pair, plus a signature page when needed.
+     * 12 pairs produce 13 pages.
+     */
+    fun pageCountForPairs(pairCount: Int, includeCover: Boolean = true): Int {
+        val pairs = pairCount.coerceIn(0, MAX_PAIRS)
+        val cover = if (includeCover) 1 else 0
+        return (cover + pairs).coerceAtLeast(1)
+    }
 }

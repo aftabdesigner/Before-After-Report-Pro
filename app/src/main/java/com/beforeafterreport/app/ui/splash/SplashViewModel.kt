@@ -6,6 +6,8 @@ import androidx.lifecycle.viewModelScope
 import com.beforeafterreport.core.analytics.AnalyticsEvents
 import com.beforeafterreport.core.analytics.FirebaseLogUtils
 import com.beforeafterreport.core.common.dispatchers.IoDispatcher
+import com.beforeafterreport.core.database.datastore.AppPreferences
+import com.beforeafterreport.core.database.seed.SampleReportSeeder
 import com.beforeafterreport.core.database.seed.TradeTemplateSeeder
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineDispatcher
@@ -13,6 +15,7 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
@@ -25,12 +28,15 @@ data class SplashUiState(
 )
 
 sealed interface SplashEvent {
-    data object Finished : SplashEvent
+    data object OpenOnboarding : SplashEvent
+    data object OpenReports : SplashEvent
 }
 
 @HiltViewModel
 class SplashViewModel @Inject constructor(
     private val seeder: TradeTemplateSeeder,
+    private val sampleSeeder: SampleReportSeeder,
+    private val preferences: AppPreferences,
     private val analytics: FirebaseLogUtils,
     @IoDispatcher private val io: CoroutineDispatcher,
 ) : ViewModel() {
@@ -42,9 +48,12 @@ class SplashViewModel @Inject constructor(
     init {
         analytics.logEvent(AnalyticsEvents.SPLASH_VIEW)
         viewModelScope.launch(io) {
+            var onboarded = false
             try {
                 withTimeoutOrNull(MAX_SPLASH_MS) {
                     seeder.seedIfNeeded()
+                    sampleSeeder.seedIfNeeded()
+                    onboarded = preferences.onboardingComplete.first()
                 }
             } catch (e: CancellationException) {
                 throw e
@@ -53,7 +62,7 @@ class SplashViewModel @Inject constructor(
             } finally {
                 analytics.logEvent(AnalyticsEvents.SPLASH_DONE)
                 _uiState.value = SplashUiState(ready = true)
-                eventsChannel.send(SplashEvent.Finished)
+                eventsChannel.send(if (onboarded) SplashEvent.OpenReports else SplashEvent.OpenOnboarding)
             }
         }
     }

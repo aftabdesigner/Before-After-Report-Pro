@@ -4,6 +4,7 @@ import android.app.Application
 import com.beforeafterreport.core.analytics.FirebaseLogUtils
 import com.beforeafterreport.core.billing.BillingService
 import com.beforeafterreport.core.common.dispatchers.IoDispatcher
+import com.beforeafterreport.core.database.seed.SampleReportSeeder
 import com.beforeafterreport.core.database.seed.TradeTemplateSeeder
 import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.CoroutineDispatcher
@@ -17,6 +18,7 @@ import kotlin.coroutines.cancellation.CancellationException
 class App : Application() {
 
     @Inject lateinit var seeder: TradeTemplateSeeder
+    @Inject lateinit var sampleSeeder: SampleReportSeeder
     @Inject lateinit var analytics: FirebaseLogUtils
     @Inject lateinit var billingService: BillingService
     @Inject @IoDispatcher lateinit var io: CoroutineDispatcher
@@ -28,6 +30,7 @@ class App : Application() {
             try {
                 analytics.initialize()
                 seeder.seedIfNeeded()
+                sampleSeeder.seedIfNeeded()
                 billingService.start()
             } catch (e: CancellationException) {
                 throw e

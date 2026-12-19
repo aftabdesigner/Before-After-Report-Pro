@@ -21,7 +21,7 @@ import com.beforeafterreport.core.database.entity.TradeTemplateEntity
         TradeTemplateEntity::class,
         CompanyProfileEntity::class,
     ],
-    version = 1,
+    version = 2,
     exportSchema = false,
 )
 abstract class BeforeAfterDatabase : RoomDatabase() {

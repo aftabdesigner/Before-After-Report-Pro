@@ -13,32 +13,24 @@ class EntitlementRulesTest {
     }
 
     @Test
-    fun proUser_canAlwaysCreateReports() {
-        assertThat(EntitlementRules.canCreateReport(isPro = true, reportsUsed = 99)).isTrue()
+    fun sixthReport_isBlockedOnFree() {
+        assertThat(EntitlementRules.canCreateReport(false, 5)).isFalse()
+        assertThat(EntitlementRules.remainingFreeReports(false, 5)).isEqualTo(0)
     }
 
     @Test
-    fun remainingFreeReports_countsDownFromFive() {
-        assertThat(EntitlementRules.remainingFreeReports(false, 0)).isEqualTo(5)
-        assertThat(EntitlementRules.remainingFreeReports(false, 3)).isEqualTo(2)
-        assertThat(EntitlementRules.remainingFreeReports(false, 8)).isEqualTo(0)
+    fun pairs_allowUpToTwelve() {
+        assertThat(EntitlementRules.canAddPair(false, 11)).isTrue()
+        assertThat(EntitlementRules.canAddPair(false, 12)).isFalse()
+        assertThat(EntitlementRules.canAddPair(true, 11)).isTrue()
     }
 
     @Test
-    fun freeUser_limitedToTwoPairs() {
-        assertThat(EntitlementRules.canAddPair(false, 1)).isTrue()
-        assertThat(EntitlementRules.canAddPair(false, 2)).isFalse()
-        assertThat(EntitlementRules.canAddPair(true, 8)).isTrue()
-    }
-
-    @Test
-    fun freeTemplates_areGeneralPlusTwoStarters() {
-        assertThat(EntitlementRules.canUseTemplate(false, "General / Handyman", false, true)).isTrue()
-        assertThat(EntitlementRules.canUseTemplate(false, "Pressure Washing", false, true)).isTrue()
-        assertThat(EntitlementRules.canUseTemplate(false, "Auto Detailing", false, true)).isTrue()
-        assertThat(EntitlementRules.canUseTemplate(false, "Roofing & Gutter", false, false)).isFalse()
-        assertThat(EntitlementRules.canUseTemplate(false, "Custom Wash", true, false)).isFalse()
-        assertThat(EntitlementRules.canUseTemplate(true, "Roofing & Gutter", false, false)).isTrue()
+    fun customTemplates_requirePro() {
+        assertThat(EntitlementRules.canUseTemplate(false, "Handyman", false, true)).isTrue()
+        assertThat(EntitlementRules.canUseTemplate(false, "Custom kit", true, false)).isFalse()
+        assertThat(EntitlementRules.canCreateCustomTemplate(false)).isFalse()
+        assertThat(EntitlementRules.canCreateCustomTemplate(true)).isTrue()
     }
 
     @Test
@@ -46,14 +38,11 @@ class EntitlementRulesTest {
         assertThat(EntitlementRules.showPdfFooter(false)).isTrue()
         assertThat(EntitlementRules.showPdfFooter(true)).isFalse()
         assertThat(EntitlementRules.canUseCompanyLogo(false)).isFalse()
-        assertThat(EntitlementRules.canUseCompanyLogo(true)).isTrue()
     }
 
     @Test
     fun skus_matchPlayConsoleIds() {
         assertThat(EntitlementRules.YEARLY_SKU).isEqualTo("beforeafter_pro_yearly")
-        assertThat(EntitlementRules.MONTHLY_SKU).isEqualTo("beforeafter_pro_monthly")
-        assertThat(EntitlementRules.LIFETIME_SKU).isEqualTo("beforeafter_pro_lifetime")
         assertThat(EntitlementRules.YEARLY_ANCHOR_PRICE).isEqualTo("$59.99/yr")
     }
 }

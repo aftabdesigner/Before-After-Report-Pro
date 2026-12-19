@@ -130,8 +130,8 @@ class PdfReportGenerator @Inject constructor(
                 textLeft += 56f
             }
         }
-        val companyName = company?.companyName?.ifBlank { "Before & After Report Pro" }
-            ?: "Before & After Report Pro"
+        val companyName = company?.companyName?.ifBlank { "PDF Work Report" }
+            ?: "PDF Work Report"
         canvas.drawText(companyName, textLeft, PdfLayoutMath.MARGIN + 16f, titlePaint)
         val contact = listOfNotNull(
             company?.phone?.takeIf { it.isNotBlank() },
@@ -322,7 +322,7 @@ class PdfReportGenerator @Inject constructor(
         canvas.drawText("Page $pageNumber", PdfLayoutMath.MARGIN, y, paint)
         if (!isPro) {
             canvas.drawText(
-                "Created with Before & After Report Pro",
+                "Created with PDF Work Report",
                 PdfLayoutMath.PAGE_WIDTH / 2f - 70f,
                 y,
                 paint,

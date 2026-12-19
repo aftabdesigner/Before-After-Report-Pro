@@ -69,7 +69,7 @@ class TemplatesViewModel @Inject constructor(
         val isPro = uiState.value.isPro
         viewModelScope.launch(io) {
             if (!EntitlementRules.canUseTemplate(isPro, template.name, template.isCustom, template.isFree)) {
-                eventsChannel.send(TemplatesEvent.Paywall(PaywallReason.TRADE_TEMPLATES.name))
+                eventsChannel.send(TemplatesEvent.Paywall(PaywallReason.TEMPLATE.name))
                 return@launch
             }
             analytics.logEvent(AnalyticsEvents.REPORT_START, mapOf("trade" to template.name))
@@ -86,7 +86,7 @@ class TemplatesViewModel @Inject constructor(
         val state = uiState.value
         viewModelScope.launch(io) {
             if (!EntitlementRules.canCreateCustomTemplate(state.isPro)) {
-                eventsChannel.send(TemplatesEvent.Paywall(PaywallReason.CUSTOM_TEMPLATE.name))
+                eventsChannel.send(TemplatesEvent.Paywall(PaywallReason.TEMPLATE.name))
                 return@launch
             }
             if (state.customName.isBlank()) return@launch

@@ -16,6 +16,8 @@ fun ReportDetailRoute(
     onAnnotate: (pairId: Long, side: String) -> Unit,
     onSignature: (role: String) -> Unit,
     onPaywall: (String) -> Unit,
+    onCompare: (Long) -> Unit,
+    onPreviewPdf: (Long) -> Unit,
     viewModel: ReportDetailViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -29,13 +31,18 @@ fun ReportDetailRoute(
                     is ReportDetailEvent.Signature -> onSignature(event.role)
                     is ReportDetailEvent.Paywall -> onPaywall(event.reason)
                     is ReportDetailEvent.Message -> Unit
+                    is ReportDetailEvent.Compare -> onCompare(event.pairId)
+                    is ReportDetailEvent.PreviewPdf -> onPreviewPdf(event.reportId)
                 }
             }
         }
     }
     ReportDetailScreen(
         state = state,
-        onBack = onBack,
+        onBack = {
+            viewModel.onLeave()
+            onBack()
+        },
         onTitleChange = viewModel::onTitleChange,
         onClientNameChange = viewModel::onClientNameChange,
         onClientAddressChange = viewModel::onClientAddressChange,
@@ -49,5 +56,8 @@ fun ReportDetailRoute(
         onAnnotate = viewModel::onAnnotate,
         onSignature = viewModel::onSignature,
         onExport = viewModel::onExport,
+        onTrySample = viewModel::onTrySamplePair,
+        onCompare = viewModel::onCompare,
+        onPreviewPdf = viewModel::onPreviewPdf,
     )
 }

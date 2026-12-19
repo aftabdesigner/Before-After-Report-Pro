@@ -9,7 +9,8 @@ import androidx.lifecycle.repeatOnLifecycle
 
 @Composable
 fun SplashRoute(
-    onFinished: () -> Unit,
+    onOnboarding: () -> Unit,
+    onReports: () -> Unit,
     viewModel: SplashViewModel = hiltViewModel(),
 ) {
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -17,7 +18,8 @@ fun SplashRoute(
         lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             viewModel.events.collect { event ->
                 when (event) {
-                    SplashEvent.Finished -> onFinished()
+                    SplashEvent.OpenOnboarding -> onOnboarding()
+                    SplashEvent.OpenReports -> onReports()
                 }
             }
         }
