@@ -13,7 +13,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.beforeafterreport.core.designsystem.R
 import com.beforeafterreport.core.designsystem.theme.DeepBrand
 import com.beforeafterreport.core.designsystem.theme.ElectricLime
 import com.beforeafterreport.core.designsystem.theme.KickerStyle
@@ -26,7 +28,8 @@ fun FlowProgressBanner(
     samplePrefix: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    val label = if (samplePrefix) "SAMPLE · $stateLabel" else stateLabel
+    val sample = stringResource(R.string.sample_job)
+    val label = if (samplePrefix) "$sample · $stateLabel" else stateLabel
     Column(
         modifier = modifier
             .fillMaxWidth()

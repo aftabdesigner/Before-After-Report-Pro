@@ -34,16 +34,19 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.beforeafterreport.core.database.entity.ReportEntity
+import com.beforeafterreport.core.designsystem.R
 import com.beforeafterreport.core.designsystem.component.BeforeAfterDivider
 import com.beforeafterreport.core.designsystem.component.EmptyState
 import com.beforeafterreport.core.designsystem.component.StatusChip
 import com.beforeafterreport.core.designsystem.component.WorkPrimaryButton
 import com.beforeafterreport.core.designsystem.component.safeClickable
 import com.beforeafterreport.core.designsystem.theme.KickerStyle
+import com.beforeafterreport.core.designsystem.theme.SpaceGrotesk
 import com.beforeafterreport.core.designsystem.theme.WorkDimens
 import com.beforeafterreport.core.designsystem.theme.workColors
 
@@ -68,15 +71,15 @@ fun ReportsDashboardScreen(
     ) {
         Spacer(Modifier.height(12.dp))
         Text(
-            if (state.businessName.isBlank()) "FIELD LOG" else state.businessName.uppercase(),
+            if (state.businessName.isBlank()) stringResource(R.string.field_log) else state.businessName.uppercase(),
             style = KickerStyle,
             color = colors.mut,
         )
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(
-                "Reports",
+                stringResource(R.string.nav_reports),
                 style = MaterialTheme.typography.headlineMedium.copy(
-                    fontFamily = com.beforeafterreport.core.designsystem.theme.SpaceGrotesk,
+                    fontFamily = SpaceGrotesk,
                     fontSize = 34.sp,
                     fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
                 ),
@@ -85,7 +88,7 @@ fun ReportsDashboardScreen(
             )
         }
         Spacer(Modifier.height(8.dp))
-        WorkPrimaryButton("+ New report", onNewReport)
+        WorkPrimaryButton("+ ${stringResource(R.string.new_report)}", onNewReport)
         Spacer(Modifier.height(12.dp))
         val hero = state.hero
         if (hero != null) {
@@ -98,19 +101,19 @@ fun ReportsDashboardScreen(
                     .padding(12.dp),
             ) {
                 if (hero.isSample || hero.usesSamplePhotos) {
-                    Text("SAMPLE ·", style = KickerStyle, color = colors.mut)
+                    Text(stringResource(R.string.sample_job), style = KickerStyle, color = colors.mut)
                 }
                 BeforeAfterDivider(
                     beforeModel = pair?.beforePhotoPath,
                     afterModel = pair?.afterPhotoPath,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(210.dp),
+                        .height(273.dp),
                 )
                 Spacer(Modifier.height(8.dp))
-                Text("Saved on this device", color = colors.mut, style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(R.string.saved_on_device), color = colors.mut, style = MaterialTheme.typography.bodyMedium)
                 Text(hero.title, style = MaterialTheme.typography.titleLarge, color = colors.ink)
-                WorkPrimaryButton("Open report", { onReportClick(hero.id) })
+                WorkPrimaryButton(stringResource(R.string.open_report), { onReportClick(hero.id) })
             }
             Spacer(Modifier.height(12.dp))
         }
@@ -118,23 +121,32 @@ fun ReportsDashboardScreen(
             value = state.query,
             onValueChange = onQueryChange,
             modifier = Modifier.fillMaxWidth(),
-            label = { Text("Search client, title, address, trade, ref, area") },
+            label = { Text(stringResource(R.string.search_reports_hint)) },
             singleLine = true,
             shape = RoundedCornerShape(WorkDimens.InputRadius),
         )
         Spacer(Modifier.height(8.dp))
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            items(listOf("All", "Draft", "Signed", "Sent"), key = { it }, contentType = { "status" }) { status ->
+            items(
+                listOf(
+                    "All" to R.string.filter_all,
+                    "Draft" to R.string.status_draft,
+                    "Signed" to R.string.status_signed,
+                    "Sent" to R.string.status_sent,
+                ),
+                key = { it.first },
+                contentType = { "status" },
+            ) { status ->
                 FilterChip(
-                    selected = state.statusFilter.equals(status, true),
-                    onClick = { onStatusFilter(status) },
-                    label = { Text(status) },
+                    selected = state.statusFilter.equals(status.first, true),
+                    onClick = { onStatusFilter(status.first) },
+                    label = { Text(stringResource(status.second)) },
                 )
             }
         }
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             item(key = "all-trades", contentType = "filter") {
-                FilterChip(selected = state.tradeFilter == null, onClick = { onTradeFilter(null) }, label = { Text("All trades") })
+                FilterChip(selected = state.tradeFilter == null, onClick = { onTradeFilter(null) }, label = { Text(stringResource(R.string.all_trades)) })
             }
             items(state.trades, key = { it }, contentType = { "filter" }) { trade ->
                 FilterChip(selected = state.tradeFilter == trade, onClick = { onTradeFilter(trade) }, label = { Text(trade) })
@@ -143,9 +155,9 @@ fun ReportsDashboardScreen(
         Spacer(Modifier.height(8.dp))
         if (!state.isLoading && state.reports.isEmpty()) {
             EmptyState(
-                title = "No reports yet",
-                message = "Start a report or try a sample pair from the editor.",
-                actionLabel = "+ New report",
+                title = stringResource(R.string.no_reports_yet),
+                message = stringResource(R.string.no_reports_message),
+                actionLabel = "+ ${stringResource(R.string.new_report)}",
                 onAction = onNewReport,
             )
         } else {
@@ -154,7 +166,7 @@ fun ReportsDashboardScreen(
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 items(state.reports, key = { it.id }, contentType = { "report" }) { report ->
-                    ReportRow(report, onReportClick, onDuplicate, onDelete)
+                    ReportRow(report, state.thumbnails[report.id], onReportClick, onDuplicate, onDelete)
                 }
             }
         }
@@ -164,6 +176,7 @@ fun ReportsDashboardScreen(
 @Composable
 private fun ReportRow(
     report: ReportEntity,
+    thumbnailPath: String?,
     onOpen: (Long) -> Unit,
     onDuplicate: (Long) -> Unit,
     onDelete: (Long) -> Unit,
@@ -180,8 +193,8 @@ private fun ReportRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         AsyncImage(
-            model = null,
-            contentDescription = null,
+            model = thumbnailPath,
+            contentDescription = report.title,
             modifier = Modifier
                 .size(56.dp)
                 .clip(RoundedCornerShape(12.dp))
@@ -194,12 +207,12 @@ private fun ReportRow(
         }
         StatusChip(report.status)
         IconButton(onClick = { menu = true }) {
-            Icon(Icons.Filled.MoreVert, contentDescription = "Options")
+            Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.options))
         }
         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-            DropdownMenuItem(text = { Text("Open") }, onClick = { menu = false; onOpen(report.id) })
-            DropdownMenuItem(text = { Text("Duplicate") }, onClick = { menu = false; onDuplicate(report.id) })
-            DropdownMenuItem(text = { Text("Delete") }, onClick = { menu = false; onDelete(report.id) })
+            DropdownMenuItem(text = { Text(stringResource(R.string.open)) }, onClick = { menu = false; onOpen(report.id) })
+            DropdownMenuItem(text = { Text(stringResource(R.string.duplicate)) }, onClick = { menu = false; onDuplicate(report.id) })
+            DropdownMenuItem(text = { Text(stringResource(R.string.delete)) }, onClick = { menu = false; onDelete(report.id) })
         }
     }
 }

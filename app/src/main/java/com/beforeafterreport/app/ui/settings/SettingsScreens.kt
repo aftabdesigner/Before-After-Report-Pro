@@ -29,8 +29,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.beforeafterreport.core.database.entity.CompanyProfileEntity
+import com.beforeafterreport.core.designsystem.R
 import com.beforeafterreport.core.designsystem.component.WorkPrimaryButton
 import com.beforeafterreport.core.designsystem.component.WorkSecondaryButton
 import com.beforeafterreport.core.designsystem.theme.KickerStyle
@@ -50,6 +52,7 @@ fun SettingsScreen(
     onLanguage: () -> Unit,
     onReview: () -> Unit,
     onBackup: () -> Unit,
+    onRestoreBackup: () -> Unit = {},
     onPaywall: () -> Unit,
     onMotionPreview: () -> Unit = {},
 ) {
@@ -62,37 +65,47 @@ fun SettingsScreen(
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text("Settings", style = MaterialTheme.typography.headlineSmall, color = colors.ink)
-            Text("WORKSPACE", style = KickerStyle, color = colors.mut)
-            Text(if (state.isPro) "PDF Work Report Pro" else "Free plan · ${state.reportsUsed} / 5 reports", style = MaterialTheme.typography.titleLarge)
-            if (!state.isPro) WorkPrimaryButton("Upgrade to Pro", onPaywall)
-            WorkSecondaryButton("Business profile", onOpenCompany, Modifier.fillMaxWidth())
-            WorkSecondaryButton("Restore purchases", onRestore, Modifier.fillMaxWidth())
+            Text(stringResource(R.string.nav_settings), style = MaterialTheme.typography.headlineSmall, color = colors.ink)
+            Text(stringResource(R.string.workspace), style = KickerStyle, color = colors.mut)
+            Text(
+                if (state.isPro) stringResource(R.string.paywall_title)
+                else stringResource(R.string.free_plan_usage, state.reportsUsed),
+                style = MaterialTheme.typography.titleLarge,
+            )
+            if (!state.isPro) WorkPrimaryButton(stringResource(R.string.upgrade_to_pro), onPaywall)
+            WorkSecondaryButton(stringResource(R.string.business_profile), onOpenCompany, Modifier.fillMaxWidth())
+            WorkSecondaryButton(stringResource(R.string.restore_purchases), onRestore, Modifier.fillMaxWidth())
             if (state.restoreMessage != null) Text(state.restoreMessage)
-            Text("Paper size", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.paper_size), style = MaterialTheme.typography.titleMedium)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(selected = state.paperSize == "A4", onClick = { onPaper("A4") }, label = { Text("A4") })
-                FilterChip(selected = state.paperSize == "US Letter", onClick = { onPaper("US Letter") }, label = { Text("US Letter") })
+                FilterChip(selected = state.paperSize == "A4", onClick = { onPaper("A4") }, label = { Text(stringResource(R.string.a4)) })
+                FilterChip(selected = state.paperSize == "US Letter", onClick = { onPaper("US Letter") }, label = { Text(stringResource(R.string.us_letter)) })
             }
-            Text("Theme", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.theme), style = MaterialTheme.typography.titleMedium)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf("Light", "Dark", "System").forEach { mode ->
-                    FilterChip(selected = state.themeMode.equals(mode, true), onClick = { onTheme(mode.lowercase()) }, label = { Text(mode) })
+                listOf(
+                    "light" to R.string.theme_light,
+                    "dark" to R.string.theme_dark,
+                    "system" to R.string.theme_system,
+                ).forEach { mode ->
+                    FilterChip(selected = state.themeMode.equals(mode.first, true), onClick = { onTheme(mode.first) }, label = { Text(stringResource(mode.second)) })
                 }
             }
-            WorkSecondaryButton("Language", onLanguage, Modifier.fillMaxWidth())
+            WorkSecondaryButton(stringResource(R.string.language), onLanguage, Modifier.fillMaxWidth())
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text("Hide sample reports", modifier = Modifier.weight(1f))
+                Text(stringResource(R.string.hide_sample_reports), modifier = Modifier.weight(1f))
                 Switch(checked = state.hideSamples, onCheckedChange = onHideSamples)
             }
-            WorkSecondaryButton("Replay first launch", onReplay, Modifier.fillMaxWidth())
-            WorkSecondaryButton("Review activity", onReview, Modifier.fillMaxWidth())
-            WorkSecondaryButton("Motion preview", onMotionPreview, Modifier.fillMaxWidth())
-            WorkSecondaryButton("Export local JSON backup", onBackup, Modifier.fillMaxWidth())
-            WorkSecondaryButton("Privacy policy", {
+            WorkSecondaryButton(stringResource(R.string.replay_first_launch), onReplay, Modifier.fillMaxWidth())
+            WorkSecondaryButton(stringResource(R.string.review_activity), onReview, Modifier.fillMaxWidth())
+            WorkSecondaryButton(stringResource(R.string.motion_preview), onMotionPreview, Modifier.fillMaxWidth())
+            WorkSecondaryButton(stringResource(R.string.export_backup), onBackup, Modifier.fillMaxWidth())
+            WorkSecondaryButton(stringResource(R.string.restore_backup), onRestoreBackup, Modifier.fillMaxWidth())
+            if (state.backupMessage != null) Text(state.backupMessage)
+            WorkSecondaryButton(stringResource(R.string.privacy_policy), {
                 context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://beforeafterreport.app/privacy")))
             }, Modifier.fillMaxWidth())
-            WorkSecondaryButton("Terms of use", {
+            WorkSecondaryButton(stringResource(R.string.terms_of_use), {
                 context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://beforeafterreport.app/terms")))
             }, Modifier.fillMaxWidth())
         }
@@ -114,10 +127,10 @@ fun CompanyProfileScreen(
         contentWindowInsets = com.beforeafterreport.core.designsystem.component.standaloneContentInsets(),
         topBar = {
             TopAppBar(
-                title = { Text("Business profile") },
+                title = { Text(stringResource(R.string.business_profile)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
                     }
                 },
             )
@@ -131,19 +144,19 @@ fun CompanyProfileScreen(
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            OutlinedTextField(company.companyName, { value -> onCompanyChange { it.copy(companyName = value) } }, Modifier.fillMaxWidth(), label = { Text("Company name") })
-            OutlinedTextField(company.phone, { value -> onCompanyChange { it.copy(phone = value) } }, Modifier.fillMaxWidth(), label = { Text("Phone") })
-            OutlinedTextField(company.email, { value -> onCompanyChange { it.copy(email = value) } }, Modifier.fillMaxWidth(), label = { Text("Email") })
-            OutlinedTextField(company.address, { value -> onCompanyChange { it.copy(address = value) } }, Modifier.fillMaxWidth(), label = { Text("Address") })
-            WorkSecondaryButton(if (company.logoPath.isNullOrBlank()) "Upload company logo" else "Replace company logo", {
+            OutlinedTextField(company.companyName, { value -> onCompanyChange { it.copy(companyName = value) } }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.company_name)) })
+            OutlinedTextField(company.phone, { value -> onCompanyChange { it.copy(phone = value) } }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.phone)) })
+            OutlinedTextField(company.email, { value -> onCompanyChange { it.copy(email = value) } }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.email)) })
+            OutlinedTextField(company.address, { value -> onCompanyChange { it.copy(address = value) } }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.address)) })
+            WorkSecondaryButton(if (company.logoPath.isNullOrBlank()) stringResource(R.string.upload_logo) else stringResource(R.string.replace_logo), {
                 picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
             }, Modifier.fillMaxWidth())
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text("Default timestamp watermark", modifier = Modifier.weight(1f))
+                Text(stringResource(R.string.watermark_timestamp), modifier = Modifier.weight(1f))
                 Switch(company.defaultTimestampWatermark, { checked -> onCompanyChange { it.copy(defaultTimestampWatermark = checked) } })
             }
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text("Default GPS watermark", modifier = Modifier.weight(1f))
+                Text(stringResource(R.string.watermark_gps), modifier = Modifier.weight(1f))
                 Switch(company.defaultGpsWatermark, { checked -> onCompanyChange { it.copy(defaultGpsWatermark = checked) } })
             }
         }

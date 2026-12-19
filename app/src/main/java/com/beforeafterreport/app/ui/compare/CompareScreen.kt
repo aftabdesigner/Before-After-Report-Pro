@@ -24,7 +24,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.beforeafterreport.core.designsystem.R as DsR
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -68,10 +70,10 @@ fun CompareRoute(
         contentWindowInsets = com.beforeafterreport.core.designsystem.component.standaloneContentInsets(),
         topBar = {
             TopAppBar(
-                title = { Text(pair?.areaLabel?.ifBlank { "Compare" } ?: "Compare") },
+                title = { Text(pair?.areaLabel?.ifBlank { stringResource(DsR.string.compare) } ?: stringResource(DsR.string.compare)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(DsR.string.back))
                     }
                 },
             )
@@ -79,9 +81,9 @@ fun CompareRoute(
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).padding(16.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(selected = layout == CompareLayout.SLIDER, onClick = { layout = CompareLayout.SLIDER }, label = { Text("Slider") })
-                FilterChip(selected = layout == CompareLayout.SIDE_BY_SIDE, onClick = { layout = CompareLayout.SIDE_BY_SIDE }, label = { Text("Side-by-side") })
-                FilterChip(selected = layout == CompareLayout.STACKED, onClick = { layout = CompareLayout.STACKED }, label = { Text("Stacked") })
+                FilterChip(selected = layout == CompareLayout.SLIDER, onClick = { layout = CompareLayout.SLIDER }, label = { Text(stringResource(DsR.string.slider)) })
+                FilterChip(selected = layout == CompareLayout.SIDE_BY_SIDE, onClick = { layout = CompareLayout.SIDE_BY_SIDE }, label = { Text(stringResource(DsR.string.side_by_side)) })
+                FilterChip(selected = layout == CompareLayout.STACKED, onClick = { layout = CompareLayout.STACKED }, label = { Text(stringResource(DsR.string.stacked)) })
             }
             when (layout) {
                 CompareLayout.SLIDER -> BeforeAfterDivider(

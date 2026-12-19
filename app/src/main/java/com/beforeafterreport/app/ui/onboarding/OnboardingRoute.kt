@@ -37,7 +37,9 @@ fun OnboardingRoute(
         onQuery = viewModel::onQuery,
         onLanguage = viewModel::onLanguage,
         onTrade = viewModel::onTrade,
+        onCompanyName = viewModel::onCompanyName,
         onNext = viewModel::next,
+        onPrevious = viewModel::previous,
         onSkip = viewModel::skipToReports,
         onStartFirst = viewModel::startFirstReport,
     )

@@ -4,12 +4,14 @@ import android.net.Uri
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.beforeafterreport.core.analytics.FirebaseLogUtils
 import com.beforeafterreport.core.billing.BillingService
 import com.beforeafterreport.core.billing.entitlement.EntitlementRules
 import com.beforeafterreport.core.billing.entitlement.PaywallReason
 import com.beforeafterreport.core.camera.capture.PhotoStore
 import com.beforeafterreport.core.common.dispatchers.IoDispatcher
 import com.beforeafterreport.core.database.ReportRepository
+import com.beforeafterreport.core.database.backup.BackupManager
 import com.beforeafterreport.core.database.datastore.AppPreferences
 import com.beforeafterreport.core.database.entity.CompanyProfileEntity
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -23,6 +25,7 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import kotlin.coroutines.cancellation.CancellationException
 
 @Immutable
 data class SettingsUiState(
@@ -37,6 +40,7 @@ data class SettingsUiState(
     ),
     val isPro: Boolean = false,
     val restoreMessage: String? = null,
+    val backupMessage: String? = null,
     val paperSize: String = "A4",
     val themeMode: String = "system",
     val hideSamples: Boolean = false,
@@ -54,9 +58,12 @@ class SettingsViewModel @Inject constructor(
     private val billingService: BillingService,
     private val photoStore: PhotoStore,
     private val preferences: AppPreferences,
+    private val backupManager: BackupManager,
+    private val analytics: FirebaseLogUtils,
     @IoDispatcher private val io: CoroutineDispatcher,
 ) : ViewModel() {
     private val restoreMessage = MutableStateFlow<String?>(null)
+    private val backupMessage = MutableStateFlow<String?>(null)
     private val eventsChannel = Channel<SettingsEvent>(Channel.BUFFERED)
     val events = eventsChannel.receiveAsFlow()
 
@@ -64,16 +71,17 @@ class SettingsViewModel @Inject constructor(
         repository.observeCompany(),
         billingService.isPro,
         restoreMessage,
-        preferences.paperSize,
-        combine(preferences.themeMode, preferences.hideSamples, repository.observeReports(), preferences.activityJson) { theme, hide, reports, activity ->
-            SettingsBits(theme, hide, reports.count { !it.isSample }, activity)
+        backupMessage,
+        combine(preferences.paperSize, preferences.themeMode, preferences.hideSamples, repository.observeReports(), preferences.activityJson) { paper, theme, hide, reports, activity ->
+            SettingsBits(paper, theme, hide, reports.count { !it.isSample }, activity)
         },
-    ) { company, isPro, message, paper, bits ->
+    ) { company, isPro, message, backup, bits ->
         SettingsUiState(
             company = company ?: SettingsUiState().company,
             isPro = isPro,
             restoreMessage = message,
-            paperSize = paper,
+            backupMessage = backup,
+            paperSize = bits.paper,
             themeMode = bits.theme,
             hideSamples = bits.hide,
             reportsUsed = bits.used,
@@ -121,9 +129,38 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch(io) { preferences.setOnboardingComplete(false) }
     }
 
-    fun exportBackup(): String {
-        return """{"app":"PDF Work Report","reports":${uiState.value.reportsUsed}}"""
+    fun exportBackup(uri: Uri) {
+        viewModelScope.launch(io) {
+            val result = backupManager.exportTo(uri)
+            backupMessage.value = if (result.isSuccess) "Backup exported." else "Could not export backup."
+            result.exceptionOrNull()?.let { error ->
+                if (error is CancellationException) throw error
+                analytics.recordException(error, screen = "settings", feature = "backup_export")
+            }
+        }
     }
 
-    private data class SettingsBits(val theme: String, val hide: Boolean, val used: Int, val activity: String)
+    fun restoreBackup(uri: Uri) {
+        viewModelScope.launch(io) {
+            val result = backupManager.restoreFrom(uri)
+            backupMessage.value = when {
+                result.isSuccess -> "Backup restored."
+                result.exceptionOrNull()?.message?.contains("PDF Work Report") == true ->
+                    "That file is not a PDF Work Report backup."
+                else -> "Could not restore backup."
+            }
+            result.exceptionOrNull()?.let { error ->
+                if (error is CancellationException) throw error
+                analytics.recordException(error, screen = "settings", feature = "backup_restore")
+            }
+        }
+    }
+
+    private data class SettingsBits(
+        val paper: String,
+        val theme: String,
+        val hide: Boolean,
+        val used: Int,
+        val activity: String,
+    )
 }

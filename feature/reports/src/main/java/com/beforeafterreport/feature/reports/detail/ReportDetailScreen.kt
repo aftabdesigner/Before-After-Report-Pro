@@ -26,10 +26,12 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.beforeafterreport.core.database.PhotoSide
 import com.beforeafterreport.core.database.entity.PhotoPairEntity
+import com.beforeafterreport.core.designsystem.R
 import com.beforeafterreport.core.designsystem.component.EmptyState
 import com.beforeafterreport.core.designsystem.component.ErrorState
 import com.beforeafterreport.core.designsystem.component.ReportCard
@@ -60,10 +62,10 @@ fun ReportDetailScreen(
         contentWindowInsets = com.beforeafterreport.core.designsystem.component.standaloneContentInsets(),
         topBar = {
             TopAppBar(
-                title = { Text(state.report?.title ?: "Report") },
+                title = { Text(state.report?.title ?: stringResource(R.string.job_details)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
                     }
                 },
             )
@@ -118,25 +120,25 @@ fun ReportDetailScreen(
                     }
                     item(key = "fields", contentType = "fields") {
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            OutlinedTextField(report.title, onTitleChange, Modifier.fillMaxWidth(), label = { Text("Job title") })
-                            OutlinedTextField(report.clientName, onClientNameChange, Modifier.fillMaxWidth(), label = { Text("Client") })
-                            OutlinedTextField(report.clientAddress, onClientAddressChange, Modifier.fillMaxWidth(), label = { Text("Address") })
-                            OutlinedTextField(report.referenceNumber, { }, Modifier.fillMaxWidth(), label = { Text("Reference") }, enabled = false)
-                            OutlinedTextField(report.technicianName, onTechnicianChange, Modifier.fillMaxWidth(), label = { Text("Technician") })
-                            OutlinedTextField(report.notes, onNotesChange, Modifier.fillMaxWidth(), label = { Text("Notes") }, minLines = 3)
-                            OutlinedButton(onClick = onTrySample, modifier = Modifier.fillMaxWidth()) { Text("Try a sample pair") }
+                            OutlinedTextField(report.title, onTitleChange, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.job_title)) })
+                            OutlinedTextField(report.clientName, onClientNameChange, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.client)) })
+                            OutlinedTextField(report.clientAddress, onClientAddressChange, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.address)) })
+                            OutlinedTextField(report.referenceNumber, { }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.reference)) }, enabled = false)
+                            OutlinedTextField(report.technicianName, onTechnicianChange, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.technician)) })
+                            OutlinedTextField(report.notes, onNotesChange, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.notes)) }, minLines = 3)
+                            OutlinedButton(onClick = onTrySample, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.try_sample_pair)) }
                         }
                     }
                     items(state.pairs, key = { it.id }, contentType = { "pair" }) { pair ->
                         ReportCard {
                             Text(pair.areaLabel.ifBlank { "Photo pair ${pair.sortOrder + 1}" }, style = MaterialTheme.typography.titleMedium)
                             if (!pair.beforePhotoPath.isNullOrBlank() && !pair.afterPhotoPath.isNullOrBlank()) {
-                                OutlinedButton(onClick = { onCompare(pair.id) }) { Text("Compare") }
+                                OutlinedButton(onClick = { onCompare(pair.id) }) { Text(stringResource(R.string.compare)) }
                             }
                             Spacer(Modifier.height(8.dp))
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                                 PairPhotoSlot(
-                                    label = "Before",
+                                    label = stringResource(R.string.before),
                                     path = pair.beforePhotoPath,
                                     caption = pair.beforeCaption,
                                     onCaption = { onCaptionChange(pair, true, it) },
@@ -145,7 +147,7 @@ fun ReportDetailScreen(
                                     modifier = Modifier.weight(1f),
                                 )
                                 PairPhotoSlot(
-                                    label = "After",
+                                    label = stringResource(R.string.after),
                                     path = pair.afterPhotoPath,
                                     caption = pair.afterCaption,
                                     onCaption = { onCaptionChange(pair, false, it) },
@@ -155,16 +157,16 @@ fun ReportDetailScreen(
                                 )
                             }
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                OutlinedButton(onClick = { onMovePair(pair.id, -1) }) { Text("Up") }
-                                OutlinedButton(onClick = { onMovePair(pair.id, 1) }) { Text("Down") }
-                                OutlinedButton(onClick = { onDeletePair(pair.id) }) { Text("Delete") }
+                                OutlinedButton(onClick = { onMovePair(pair.id, -1) }) { Text(stringResource(R.string.up)) }
+                                OutlinedButton(onClick = { onMovePair(pair.id, 1) }) { Text(stringResource(R.string.down)) }
+                                OutlinedButton(onClick = { onDeletePair(pair.id) }) { Text(stringResource(R.string.delete)) }
                             }
                         }
                     }
                     item(key = "actions", contentType = "actions") {
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             OutlinedButton(onClick = onAddPair, modifier = Modifier.fillMaxWidth()) {
-                                Text("Add photo pair")
+                                Text(stringResource(R.string.add_photo_pair))
                             }
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 OutlinedButton(onClick = { onSignature("CLIENT") }, modifier = Modifier.weight(1f)) {
@@ -181,7 +183,7 @@ fun ReportDetailScreen(
                                 onClick = onPreviewPdf,
                                 enabled = !state.isExporting,
                                 modifier = Modifier.fillMaxWidth(),
-                            ) { Text("Preview PDF") }
+                            ) { Text(stringResource(R.string.preview_pdf)) }
                             Button(
                                 onClick = { onExport(false) },
                                 enabled = !state.isExporting,
@@ -191,7 +193,7 @@ fun ReportDetailScreen(
                                 OutlinedButton(
                                     onClick = { onExport(true) },
                                     modifier = Modifier.fillMaxWidth(),
-                                ) { Text("Export clean branded PDF (Pro)") }
+                                ) { Text(stringResource(R.string.export_clean_pdf)) }
                             }
                             Spacer(Modifier.height(24.dp))
                         }
@@ -215,7 +217,7 @@ private fun PairPhotoSlot(
     Column(modifier) {
         Text(label, style = MaterialTheme.typography.labelLarge)
         if (path.isNullOrBlank()) {
-            OutlinedButton(onClick = onCapture, modifier = Modifier.fillMaxWidth()) { Text("Capture") }
+            OutlinedButton(onClick = onCapture, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.capture)) }
         } else {
             AsyncImage(
                 model = path,
@@ -226,11 +228,11 @@ private fun PairPhotoSlot(
                 contentScale = ContentScale.Crop,
             )
             Row {
-                OutlinedButton(onClick = onCapture) { Text("Retake") }
+                OutlinedButton(onClick = onCapture) { Text(stringResource(R.string.retake)) }
                 Spacer(Modifier.size(4.dp))
-                OutlinedButton(onClick = onAnnotate) { Text("Annotate") }
+                OutlinedButton(onClick = onAnnotate) { Text(stringResource(R.string.annotate)) }
             }
         }
-        OutlinedTextField(caption, onCaption, Modifier.fillMaxWidth(), label = { Text("Caption") }, singleLine = true)
+        OutlinedTextField(caption, onCaption, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.caption)) }, singleLine = true)
     }
 }

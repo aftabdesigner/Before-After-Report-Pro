@@ -56,6 +56,21 @@ class ReportRepository @Inject constructor(
 
     suspend fun getAllReports(): List<ReportEntity> = withContext(io) { reportDao.getAll() }
 
+    suspend fun replaceAllReports(
+        reports: List<ReportEntity>,
+        pairs: List<PhotoPairEntity>,
+        company: CompanyProfileEntity?,
+    ) = withContext(io) {
+        reportDao.deleteAll()
+        reports.forEach { report ->
+            val newId = reportDao.insert(report.copy(id = 0))
+            pairs.filter { it.reportId == report.id }.forEach { pair ->
+                photoPairDao.insert(pair.copy(id = 0, reportId = newId))
+            }
+        }
+        if (company != null) companyProfileDao.upsert(company)
+    }
+
     suspend fun createReport(
         title: String,
         tradeTemplateId: Long?,

@@ -35,7 +35,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.beforeafterreport.core.designsystem.R
 import androidx.camera.core.ImageCapture
 import coil3.compose.AsyncImage
 import com.beforeafterreport.core.camera.capture.CameraPreview
@@ -161,27 +163,27 @@ fun CaptureScreen(
                     FilterChip(
                         selected = state.side == PhotoSide.BEFORE,
                         onClick = { onSideChange(PhotoSide.BEFORE) },
-                        label = { Text("Before") },
+                        label = { Text(stringResource(R.string.before)) },
                     )
                     FilterChip(
                         selected = state.side == PhotoSide.AFTER,
                         onClick = { onSideChange(PhotoSide.AFTER) },
-                        label = { Text("After") },
+                        label = { Text(stringResource(R.string.after)) },
                     )
-                    FilterChip(selected = state.gridEnabled, onClick = onGridToggle, label = { Text("Grid") })
-                    FilterChip(selected = state.rotationDegrees != 0f, onClick = onRotate, label = { Text("Rotate") })
+                    FilterChip(selected = state.gridEnabled, onClick = onGridToggle, label = { Text(stringResource(R.string.grid)) })
+                    FilterChip(selected = state.rotationDegrees != 0f, onClick = onRotate, label = { Text(stringResource(R.string.rotate)) })
                 }
                 if (state.locationDeniedHint) {
-                    Text("Location permission denied. You can type the job address in the report.")
+                    Text(stringResource(R.string.location_denied))
                 }
                 if (state.reviewPath != null) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                        OutlinedButton(onClick = onRetake, modifier = Modifier.weight(1f)) { Text("Retake") }
-                        Button(onClick = onConfirmReview, modifier = Modifier.weight(1f)) { Text("Use photo") }
+                        OutlinedButton(onClick = onRetake, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.retake)) }
+                        Button(onClick = onConfirmReview, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.use_photo)) }
                     }
                 }
                 if (state.side == PhotoSide.AFTER) {
-                    Text("Before ghost overlay ${(state.ghostOpacity * 100).toInt()}%")
+                    Text(stringResource(R.string.ghost_overlay, (state.ghostOpacity * 100).toInt()))
                     Slider(
                         value = state.ghostOpacity,
                         onValueChange = onGhostOpacity,
@@ -211,7 +213,7 @@ fun CaptureScreen(
                         )
                     },
                     modifier = Modifier.fillMaxWidth(),
-                ) { Text("Import from gallery") }
+                ) { Text(stringResource(R.string.import_gallery)) }
             }
         }
     }

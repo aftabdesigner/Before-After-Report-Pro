@@ -27,6 +27,7 @@ data class OnboardingUiState(
     val languages: List<AppLanguage> = LanguageCatalog.all,
     val selectedLanguage: String = "en",
     val selectedTrade: String = "Handyman",
+    val companyName: String = "",
     val trades: List<String> = listOf(
         "Pressure washing",
         "Auto detailing",
@@ -70,13 +71,21 @@ class OnboardingViewModel @Inject constructor(
         _uiState.update { it.copy(selectedTrade = trade) }
     }
 
+    fun onCompanyName(value: String) {
+        _uiState.update { it.copy(companyName = value) }
+    }
+
     fun next() {
         _uiState.update { it.copy(step = (it.step + 1).coerceAtMost(4)) }
     }
 
+    fun previous() {
+        _uiState.update { it.copy(step = (it.step - 1).coerceAtLeast(0)) }
+    }
+
     fun skipToReports() {
         viewModelScope.launch(io) {
-            preferences.setDefaultTrade(_uiState.value.selectedTrade)
+            persistSetup()
             preferences.setOnboardingComplete(true)
             eventsChannel.send(OnboardingEvent.FinishedToReports)
         }
@@ -84,9 +93,9 @@ class OnboardingViewModel @Inject constructor(
 
     fun startFirstReport() {
         viewModelScope.launch(io) {
-            val trade = _uiState.value.selectedTrade
-            preferences.setDefaultTrade(trade)
+            persistSetup()
             preferences.setOnboardingComplete(true)
+            val trade = _uiState.value.selectedTrade
             val kit = TradeTemplateSeeder.STARTER_TEMPLATES.firstOrNull { it.name == trade }
             val zones = kit?.zonesJson
                 ?.removePrefix("[")
@@ -103,6 +112,17 @@ class OnboardingViewModel @Inject constructor(
                 checklistJson = kit?.checklistJson ?: "[]",
             )
             eventsChannel.send(OnboardingEvent.FinishedToEditor(id))
+        }
+    }
+
+    private suspend fun persistSetup() {
+        preferences.setDefaultTrade(_uiState.value.selectedTrade)
+        val companyName = _uiState.value.companyName.trim()
+        if (companyName.isNotBlank()) {
+            val current = repository.getCompany()
+            if (current != null) {
+                repository.saveCompany(current.copy(companyName = companyName))
+            }
         }
     }
 }

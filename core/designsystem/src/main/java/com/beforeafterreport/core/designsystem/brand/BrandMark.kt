@@ -2,8 +2,10 @@ package com.beforeafterreport.core.designsystem.brand
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -32,7 +34,11 @@ fun BrandMark(
     progress: BrandMotionProgress = BrandMotionProgress(),
     contentDescription: String = "PDF Work Report",
 ) {
-    Canvas(modifier = modifier.size(size)) {
+    Canvas(
+        modifier = modifier
+            .size(size)
+            .clip(RoundedCornerShape(percent = 23)),
+    ) {
         val scale = this.size.minDimension / 288f
         withTransform({
             scale(scale, scale, pivot = Offset.Zero)

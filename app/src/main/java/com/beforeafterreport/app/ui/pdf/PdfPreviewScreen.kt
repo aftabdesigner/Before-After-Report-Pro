@@ -23,7 +23,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.beforeafterreport.core.designsystem.R as DsR
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -121,7 +123,7 @@ fun PdfPreviewRoute(
         contentWindowInsets = com.beforeafterreport.core.designsystem.component.standaloneContentInsets(),
         topBar = {
             TopAppBar(
-                title = { Text("PDF preview · $pages pages") },
+                title = { Text(stringResource(DsR.string.pdf_preview_pages, pages)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
@@ -135,21 +137,21 @@ fun PdfPreviewRoute(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(selected = paper == "A4", onClick = { paper = "A4" }, label = { Text("A4") })
-                FilterChip(selected = paper == "US Letter", onClick = { paper = "US Letter" }, label = { Text("US Letter") })
+                FilterChip(selected = paper == "A4", onClick = { paper = "A4" }, label = { Text(stringResource(DsR.string.a4)) })
+                FilterChip(selected = paper == "US Letter", onClick = { paper = "US Letter" }, label = { Text(stringResource(DsR.string.us_letter)) })
             }
-            Text("Paper size $paper. Multi-page preview scales up to 12 pairs.")
-            WorkSecondaryButton("Save PDF", {
+            Text(stringResource(DsR.string.paper_size_value, paper))
+            WorkSecondaryButton(stringResource(DsR.string.save_pdf), {
                 viewModel.export(share = false) { feedback = it != null }
             }, Modifier.fillMaxWidth())
-            WorkPrimaryButton("Share PDF", {
+            WorkPrimaryButton(stringResource(DsR.string.share), {
                 viewModel.export(share = true) { feedback = it != null }
             })
             WorkSecondaryButton("Mark as sent", {
                 viewModel.markSent()
             }, Modifier.fillMaxWidth())
             if (feedback) {
-                Text("Is this PDF ready to send to your client?")
+                Text(stringResource(DsR.string.pdf_ready_question))
                 WorkPrimaryButton("Yes, client-ready", {
                     viewModel.logFeedback(sample = false, ready = true, reason = null)
                     feedback = false

@@ -21,28 +21,28 @@ val SpaceGrotesk = FontFamily(
 
 val WorkReportTypography = Typography(
     displaySmall = TextStyle(
-        fontFamily = DmSans,
+        fontFamily = SpaceGrotesk,
         fontWeight = FontWeight.Bold,
         fontSize = 32.sp,
         lineHeight = 38.sp,
         letterSpacing = (-0.6).sp,
     ),
     headlineMedium = TextStyle(
-        fontFamily = DmSans,
+        fontFamily = SpaceGrotesk,
         fontWeight = FontWeight.Bold,
         fontSize = 26.sp,
         lineHeight = 32.sp,
         letterSpacing = (-0.4).sp,
     ),
     headlineSmall = TextStyle(
-        fontFamily = DmSans,
+        fontFamily = SpaceGrotesk,
         fontWeight = FontWeight.Bold,
         fontSize = 22.sp,
         lineHeight = 28.sp,
         letterSpacing = (-0.3).sp,
     ),
     titleLarge = TextStyle(
-        fontFamily = DmSans,
+        fontFamily = SpaceGrotesk,
         fontWeight = FontWeight.Bold,
         fontSize = 20.sp,
         lineHeight = 26.sp,
@@ -74,7 +74,7 @@ val WorkReportTypography = Typography(
     ),
     labelSmall = TextStyle(
         fontFamily = SpaceGrotesk,
-        fontWeight = FontWeight.Medium,
+        fontWeight = FontWeight.Bold,
         fontSize = 11.sp,
         lineHeight = 14.sp,
         letterSpacing = 1.6.sp,
@@ -83,8 +83,14 @@ val WorkReportTypography = Typography(
 
 val KickerStyle = TextStyle(
     fontFamily = SpaceGrotesk,
-    fontWeight = FontWeight.Medium,
+    fontWeight = FontWeight.Bold,
     fontSize = 11.sp,
     lineHeight = 14.sp,
     letterSpacing = 1.6.sp,
+)
+
+val WordmarkStyle = TextStyle(
+    fontFamily = SpaceGrotesk,
+    fontWeight = FontWeight.Bold,
+    letterSpacing = (-0.9).sp,
 )
