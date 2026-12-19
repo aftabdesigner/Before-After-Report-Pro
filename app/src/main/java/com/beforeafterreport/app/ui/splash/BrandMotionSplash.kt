@@ -7,6 +7,7 @@ import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.keyframes
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,6 +18,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -32,25 +34,31 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.beforeafterreport.core.common.motion.MotionPolicy
+import com.beforeafterreport.core.designsystem.R
 import com.beforeafterreport.core.designsystem.brand.BrandMark
 import com.beforeafterreport.core.designsystem.brand.BrandMotionProgress
 import com.beforeafterreport.core.designsystem.theme.ElectricLime
 import com.beforeafterreport.core.designsystem.theme.KickerStyle
-import com.beforeafterreport.core.designsystem.theme.workColors
+import com.beforeafterreport.core.designsystem.theme.WordmarkStyle
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+
+private val SplashForest = Color(0xFF082B29)
 
 @Composable
 fun BrandMotionSplash(
     replayKey: Int = 0,
-    subtitle: String = "Before and after job reports",
+    subtitle: String = stringResource(R.string.splash_subtitle),
     applySystemInsets: Boolean = true,
 ) {
     val context = LocalContext.current
-    val colors = workColors()
     val scaleSetting = Settings.Global.getFloat(
         context.contentResolver,
         Settings.Global.ANIMATOR_DURATION_SCALE,
@@ -157,7 +165,7 @@ fun BrandMotionSplash(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(colors.bg)
+            .background(SplashForest)
             .then(if (applySystemInsets) Modifier.statusBarsPadding().navigationBarsPadding() else Modifier)
             .padding(24.dp),
         verticalArrangement = Arrangement.Center,
@@ -167,25 +175,30 @@ fun BrandMotionSplash(
             modifier = Modifier
                 .offset(y = arriveY.value.dp)
                 .scale(arriveScale.value)
-                .rotate(arriveRotate.value),
+                .rotate(arriveRotate.value)
+                .size(100.dp)
+                .shadow(13.dp, RoundedCornerShape(percent = 23), ambientColor = Color(0x70001F1F), spotColor = Color(0x70001F1F))
+                .border(1.dp, Color(0x26FFFFFF), RoundedCornerShape(percent = 23))
+                .clip(RoundedCornerShape(percent = 23)),
         ) {
             BrandMark(
-                size = 96.dp,
+                size = 100.dp,
                 progress = BrandMotionProgress(fold, rule1, rule2, tick),
             )
         }
-        Spacer(Modifier.height(20.dp))
+        Spacer(Modifier.height(22.dp))
         Text(
-            "PDF Work Report",
-            color = colors.ink,
+            stringResource(R.string.app_name),
+            color = Color.White,
+            style = WordmarkStyle.copy(fontSize = 32.sp, lineHeight = 36.sp),
             modifier = Modifier
                 .alpha(titleAlpha.value)
                 .offset(y = titleY.value.dp),
         )
         Text(
             subtitle,
-            style = KickerStyle,
-            color = colors.mut,
+            style = KickerStyle.copy(letterSpacing = 2.sp, fontSize = 10.sp),
+            color = Color(0xFFD3E7DF),
             modifier = Modifier
                 .alpha(subtitleAlpha.value)
                 .offset(y = subtitleY.value.dp),
@@ -196,7 +209,7 @@ fun BrandMotionSplash(
                 .fillMaxWidth()
                 .height(6.dp)
                 .clip(RoundedCornerShape(50))
-                .background(colors.soft),
+                .background(Color(0x33FFFFFF)),
         ) {
             Box(
                 Modifier

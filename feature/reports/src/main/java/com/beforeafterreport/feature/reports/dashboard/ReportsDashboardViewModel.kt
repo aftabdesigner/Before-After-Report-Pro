@@ -9,6 +9,7 @@ import com.beforeafterreport.core.billing.entitlement.EntitlementRepository
 import com.beforeafterreport.core.billing.entitlement.EntitlementRules
 import com.beforeafterreport.core.billing.entitlement.PaywallReason
 import com.beforeafterreport.core.common.dispatchers.IoDispatcher
+import com.beforeafterreport.core.common.media.ReportThumbnail
 import com.beforeafterreport.core.database.ReportRepository
 import com.beforeafterreport.core.database.ReportRules
 import com.beforeafterreport.core.database.datastore.AppPreferences
@@ -36,6 +37,7 @@ data class ReportsDashboardUiState(
     val trades: List<String> = emptyList(),
     val hero: ReportEntity? = null,
     val heroPairs: List<PhotoPairEntity> = emptyList(),
+    val thumbnails: Map<Long, String> = emptyMap(),
     val businessName: String = "",
     val isPro: Boolean = false,
     val remainingFreeReports: Int = EntitlementRules.FREE_REPORT_LIMIT,
@@ -64,6 +66,7 @@ class ReportsDashboardViewModel @Inject constructor(
     private val tradeFilter = MutableStateFlow<String?>(null)
     private val statusFilter = MutableStateFlow("All")
     private val heroPairs = MutableStateFlow<List<PhotoPairEntity>>(emptyList())
+    private val thumbnails = MutableStateFlow<Map<Long, String>>(emptyMap())
     private val eventsChannel = Channel<ReportsDashboardEvent>(Channel.BUFFERED)
     val events = eventsChannel.receiveAsFlow()
 
@@ -72,8 +75,14 @@ class ReportsDashboardViewModel @Inject constructor(
         query,
         tradeFilter,
         statusFilter,
-        combine(entitlementRepository.snapshot, preferences.hideSamples, repository.observeCompany(), heroPairs) { entitlement, hide, company, pairs ->
-            Quad(entitlement, hide, company?.companyName.orEmpty(), pairs)
+        combine(
+            entitlementRepository.snapshot,
+            preferences.hideSamples,
+            repository.observeCompany(),
+            heroPairs,
+            thumbnails,
+        ) { entitlement, hide, company, pairs, thumbs ->
+            DashboardExtra(entitlement, hide, company?.companyName.orEmpty(), pairs, thumbs)
         },
     ) { reports, q, trade, status, extra ->
         val visible = reports.filter { report ->
@@ -92,6 +101,7 @@ class ReportsDashboardViewModel @Inject constructor(
             trades = reports.map { it.tradeName }.distinct().sorted(),
             hero = hero,
             heroPairs = extra.pairs,
+            thumbnails = extra.thumbs,
             businessName = extra.business,
             isPro = extra.entitlement.isPro,
             remainingFreeReports = extra.entitlement.remainingFreeReports,
@@ -103,9 +113,18 @@ class ReportsDashboardViewModel @Inject constructor(
 
     init {
         viewModelScope.launch(io) {
-            uiState.collect { state ->
-                val id = state.hero?.id
-                if (id != null) heroPairs.value = repository.getPairs(id)
+            repository.observeReports().collect { reports ->
+                val hide = preferences.hideSamples.first()
+                val visible = reports.filter { report -> !(hide && report.isSample) }
+                val hero = visible.firstOrNull { !it.isSample } ?: visible.firstOrNull()
+                heroPairs.value = hero?.let { repository.getPairs(it.id) }.orEmpty()
+                val next = mutableMapOf<Long, String>()
+                reports.forEach { report ->
+                    val pair = repository.getPairs(report.id).firstOrNull()
+                    val path = ReportThumbnail.resolve(pair?.beforePhotoPath, pair?.afterPhotoPath)
+                    if (!path.isNullOrBlank()) next[report.id] = path
+                }
+                thumbnails.value = next
             }
         }
     }
@@ -153,5 +172,11 @@ class ReportsDashboardViewModel @Inject constructor(
         viewModelScope.launch { eventsChannel.send(ReportsDashboardEvent.OpenSettings) }
     }
 
-    private data class Quad<A, B, C, D>(val entitlement: A, val hide: B, val business: C, val pairs: D)
+    private data class DashboardExtra<A>(
+        val entitlement: A,
+        val hide: Boolean,
+        val business: String,
+        val pairs: List<PhotoPairEntity>,
+        val thumbs: Map<Long, String>,
+    )
 }

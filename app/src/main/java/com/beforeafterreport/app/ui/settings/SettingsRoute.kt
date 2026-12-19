@@ -1,5 +1,7 @@
 package com.beforeafterreport.app.ui.settings
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -21,6 +23,12 @@ fun SettingsRoute(
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        if (uri != null) viewModel.exportBackup(uri)
+    }
+    val restoreLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) viewModel.restoreBackup(uri)
+    }
     SettingsScreen(
         state = state,
         onBack = onBack,
@@ -35,7 +43,8 @@ fun SettingsRoute(
         },
         onLanguage = onLanguage,
         onReview = onReview,
-        onBackup = { viewModel.exportBackup() },
+        onBackup = { exportLauncher.launch("pdf-work-report-backup.json") },
+        onRestoreBackup = { restoreLauncher.launch(arrayOf("application/json", "text/plain", "*/*")) },
         onPaywall = { onPaywall("PLAN") },
         onMotionPreview = onMotionPreview,
     )

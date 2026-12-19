@@ -29,6 +29,7 @@ class V3PolicyTest {
         assertThat(LanguageCatalog.isRtl("ur")).isTrue()
         assertThat(LanguageCatalog.isRtl("ar")).isTrue()
         assertThat(LanguageCatalog.isRtl("en")).isFalse()
+        assertThat(LanguageCatalog.all).hasSize(184)
     }
 
     @Test

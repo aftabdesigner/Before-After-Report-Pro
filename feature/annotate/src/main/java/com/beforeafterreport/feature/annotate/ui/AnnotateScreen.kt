@@ -38,6 +38,8 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.res.stringResource
+import com.beforeafterreport.core.designsystem.R
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
@@ -65,7 +67,7 @@ fun AnnotateScreen(
         contentWindowInsets = com.beforeafterreport.core.designsystem.component.standaloneContentInsets(),
         topBar = {
             TopAppBar(
-                title = { Text("Annotate ${state.side.lowercase()}") },
+                title = { Text(stringResource(R.string.annotate_side, state.side.lowercase())) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
@@ -110,17 +112,17 @@ fun AnnotateScreen(
                     value = state.pendingText,
                     onValueChange = onPendingText,
                     modifier = Modifier.fillMaxWidth(),
-                    label = { Text("Callout text") },
+                    label = { Text(stringResource(R.string.callout_text)) },
                 )
             }
-            Text("Before / After comparison")
+            Text(stringResource(R.string.before_after_comparison))
             Slider(value = state.comparison, onValueChange = onComparison)
             ComparisonPreview(state.beforePath, state.afterPath, state.comparison)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                OutlinedButton(onClick = onUndo, modifier = Modifier.weight(1f)) { Text("Undo") }
-                OutlinedButton(onClick = onRedo, modifier = Modifier.weight(1f)) { Text("Redo") }
-                OutlinedButton(onClick = onDiscard, modifier = Modifier.weight(1f)) { Text("Discard") }
-                Button(onClick = onSave, modifier = Modifier.weight(1f)) { Text("Save") }
+                OutlinedButton(onClick = onUndo, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.undo)) }
+                OutlinedButton(onClick = onRedo, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.redo)) }
+                OutlinedButton(onClick = onDiscard, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.discard)) }
+                Button(onClick = onSave, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.save)) }
             }
         }
     }
@@ -306,8 +308,8 @@ fun SignatureScreen(
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth().padding(top = 12.dp)) {
-                OutlinedButton(onClick = onClear, modifier = Modifier.weight(1f)) { Text("Clear") }
-                Button(onClick = onSave, modifier = Modifier.weight(1f)) { Text("Save signature") }
+                OutlinedButton(onClick = onClear, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.clear)) }
+                Button(onClick = onSave, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.save_signature)) }
             }
         }
     }

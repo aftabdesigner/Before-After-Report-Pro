@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PDF Work Report</string>
+    <string name="app_name_short">PDF Work Report</string>
+    <string name="play_store_title">PDF Work Report: Before After</string>
+    <string name="brand_content_description">PDF Work Report</string>
+    <string name="privacy_url" translatable="false">https://beforeafterreport.app/privacy</string>
+    <string name="terms_url" translatable="false">https://beforeafterreport.app/terms</string>
+</resources>

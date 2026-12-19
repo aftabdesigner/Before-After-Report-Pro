@@ -53,6 +53,9 @@ interface ReportDao {
 
     @Query("DELETE FROM reports WHERE id = :id")
     suspend fun delete(id: Long)
+
+    @Query("DELETE FROM reports")
+    suspend fun deleteAll()
 }
 
 @Dao

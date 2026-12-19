@@ -124,7 +124,14 @@ fun AppNavHost() {
             ReviewActivityRoute(onBack = { navController.popBackStack() })
         }
         composable<MotionPreviewRoute> {
-            MotionPreviewScreenRoute(onBack = { navController.popBackStack() })
+            MotionPreviewScreenRoute(
+                onBack = { navController.popBackStack() },
+                onReplayFirstLaunch = {
+                    navController.navigate(OnboardingRoute) {
+                        popUpTo(ReportsDashboardRoute) { inclusive = true }
+                    }
+                },
+            )
         }
     }
 }

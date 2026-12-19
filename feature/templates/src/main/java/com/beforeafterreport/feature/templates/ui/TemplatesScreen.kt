@@ -1,36 +1,44 @@
 package com.beforeafterreport.feature.templates.ui
 
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.beforeafterreport.core.billing.entitlement.EntitlementRules
+import com.beforeafterreport.core.common.media.BundledPhotos
 import com.beforeafterreport.core.database.entity.TradeTemplateEntity
-import com.beforeafterreport.core.designsystem.component.ReportCard
+import com.beforeafterreport.core.designsystem.R
 import com.beforeafterreport.core.designsystem.component.StatusChip
+import com.beforeafterreport.core.designsystem.component.safeClickable
+import com.beforeafterreport.core.designsystem.theme.KickerStyle
+import com.beforeafterreport.core.designsystem.theme.workColors
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TemplatesScreen(
     state: TemplatesUiState,
@@ -41,47 +49,75 @@ fun TemplatesScreen(
     onCreateCustom: () -> Unit,
     onDeleteCustom: (Long) -> Unit,
 ) {
-    Column(Modifier.fillMaxSize()) {
+    val colors = workColors()
+    Column(Modifier.fillMaxSize().padding(horizontal = 18.dp)) {
         Text(
-            "FIELD KITS",
-            style = MaterialTheme.typography.headlineSmall,
-            modifier = Modifier.padding(horizontal = 18.dp, vertical = 8.dp),
+            stringResource(R.string.field_kits),
+            style = KickerStyle,
+            color = colors.mut,
+            modifier = Modifier.padding(vertical = 8.dp),
         )
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 18.dp),
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(2),
+            modifier = Modifier.fillMaxSize(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 20.dp),
+            contentPadding = PaddingValues(bottom = 20.dp),
         ) {
-            item(key = "intro", contentType = "intro") {
+            item(key = "intro", span = { GridItemSpan(2) }, contentType = "intro") {
                 Text(
-                    if (state.isPro) "All trade templates and custom templates are unlocked."
-                    else "Free includes General / Handyman plus Pressure Washing and Auto Detailing.",
+                    if (state.isPro) stringResource(R.string.templates_pro_unlocked)
+                    else stringResource(R.string.templates_free_hint),
                     style = MaterialTheme.typography.bodyMedium,
+                    color = colors.mut,
                 )
             }
             items(state.templates, key = { it.id }, contentType = { "template" }) { template ->
                 val locked = !EntitlementRules.canUseTemplate(state.isPro, template.name, template.isCustom, template.isFree)
-                ReportCard(onClick = { onSelect(template) }) {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text(template.name, style = MaterialTheme.typography.titleMedium)
-                        StatusChip(if (locked) "Pro" else if (template.isCustom) "Custom" else "Starter")
+                Column(
+                    Modifier
+                        .clip(RoundedCornerShape(18.dp))
+                        .background(colors.paper)
+                        .safeClickable { onSelect(template) },
+                ) {
+                    Box {
+                        Image(
+                            painter = painterResource(BundledPhotos.coverForTrade(template.name)),
+                            contentDescription = template.name,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(110.dp),
+                            contentScale = ContentScale.Crop,
+                        )
+                        Box(
+                            Modifier
+                                .align(Alignment.TopEnd)
+                                .padding(8.dp),
+                        ) {
+                            StatusChip(
+                                if (locked) stringResource(R.string.chip_pro)
+                                else if (template.isCustom) stringResource(R.string.chip_custom)
+                                else stringResource(R.string.chip_starter),
+                            )
+                        }
                     }
-                    Spacer(Modifier.height(4.dp))
-                    Text(template.description, style = MaterialTheme.typography.bodyMedium)
-                    if (template.isCustom) {
-                        OutlinedButton(onClick = { onDeleteCustom(template.id) }) { Text("Delete") }
+                    Column(Modifier.padding(10.dp)) {
+                        Text(template.name, style = MaterialTheme.typography.titleMedium, color = colors.ink)
+                        Spacer(Modifier.height(4.dp))
+                        Text(template.description, style = MaterialTheme.typography.bodyMedium, color = colors.mut, maxLines = 2)
+                        if (template.isCustom) {
+                            OutlinedButton(onClick = { onDeleteCustom(template.id) }) { Text(stringResource(R.string.delete)) }
+                        }
                     }
                 }
             }
-            item(key = "custom", contentType = "custom") {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Custom template", style = MaterialTheme.typography.titleMedium)
-                    OutlinedTextField(state.customName, onCustomName, Modifier.fillMaxWidth(), label = { Text("Name") })
-                    OutlinedTextField(state.customDescription, onCustomDescription, Modifier.fillMaxWidth(), label = { Text("Description") })
+            item(key = "custom", span = { GridItemSpan(2) }, contentType = "custom") {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
+                    Text(stringResource(R.string.custom_template), style = MaterialTheme.typography.titleMedium)
+                    OutlinedTextField(state.customName, onCustomName, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.template_name)) })
+                    OutlinedTextField(state.customDescription, onCustomDescription, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.template_description)) })
                     Button(onClick = onCreateCustom, modifier = Modifier.fillMaxWidth()) {
-                        Text(if (state.isPro) "Save custom template" else "Unlock custom templates")
+                        Text(if (state.isPro) stringResource(R.string.save_custom_template) else stringResource(R.string.unlock_custom_templates))
                     }
                 }
             }

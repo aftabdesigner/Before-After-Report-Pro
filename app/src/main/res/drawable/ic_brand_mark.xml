@@ -6,7 +6,7 @@
     android:viewportHeight="288">
     <path
         android:fillColor="#0B3431"
-        android:pathData="M0 0h288v288H0z" />
+        android:pathData="M66 0h156a66 66 0 0 1 66 66v156a66 66 0 0 1-66 66H66A66 66 0 0 1 0 222V66A66 66 0 0 1 66 0z" />
     <path
         android:fillColor="#FFFFFF"
         android:pathData="M82 49h82v40a18 18 0 0 0 18 18h42v114a18 18 0 0 1-18 18H82a18 18 0 0 1-18-18V67a18 18 0 0 1 18-18Z" />
