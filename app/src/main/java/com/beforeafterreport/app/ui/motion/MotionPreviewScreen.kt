@@ -30,6 +30,7 @@ import com.beforeafterreport.core.designsystem.component.WorkSecondaryButton
 fun MotionPreviewRoute(onBack: () -> Unit) {
     var replay by remember { mutableIntStateOf(0) }
     Scaffold(
+        contentWindowInsets = com.beforeafterreport.core.designsystem.component.standaloneContentInsets(),
         topBar = {
             TopAppBar(
                 title = { Text("Motion preview") },
@@ -49,7 +50,7 @@ fun MotionPreviewRoute(onBack: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth().height(280.dp)) {
-                BrandMotionSplash(replayKey = replay, subtitle = "Replay brand motion")
+                BrandMotionSplash(replayKey = replay, subtitle = "Replay brand motion", applySystemInsets = false)
             }
             BeforeAfterDivider(
                 beforeModel = null,

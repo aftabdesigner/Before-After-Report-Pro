@@ -55,26 +55,14 @@ fun SettingsScreen(
 ) {
     val context = LocalContext.current
     val colors = workColors()
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("Settings") },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
-                    }
-                },
-            )
-        },
-    ) { padding ->
-        Column(
+    Column(
             Modifier
                 .fillMaxSize()
-                .padding(padding)
-                .padding(16.dp)
+                .padding(horizontal = 18.dp, vertical = 8.dp)
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            Text("Settings", style = MaterialTheme.typography.headlineSmall, color = colors.ink)
             Text("WORKSPACE", style = KickerStyle, color = colors.mut)
             Text(if (state.isPro) "PDF Work Report Pro" else "Free plan · ${state.reportsUsed} / 5 reports", style = MaterialTheme.typography.titleLarge)
             if (!state.isPro) WorkPrimaryButton("Upgrade to Pro", onPaywall)
@@ -108,7 +96,6 @@ fun SettingsScreen(
                 context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://beforeafterreport.app/terms")))
             }, Modifier.fillMaxWidth())
         }
-    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -124,6 +111,7 @@ fun CompanyProfileScreen(
     }
     val company = state.company
     Scaffold(
+        contentWindowInsets = com.beforeafterreport.core.designsystem.component.standaloneContentInsets(),
         topBar = {
             TopAppBar(
                 title = { Text("Business profile") },

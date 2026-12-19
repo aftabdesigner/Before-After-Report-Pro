@@ -39,6 +39,7 @@ fun PaywallScreen(
 ) {
     val activity = LocalContext.current as? Activity
     Scaffold(
+        contentWindowInsets = com.beforeafterreport.core.designsystem.component.standaloneContentInsets(),
         topBar = {
             TopAppBar(
                 title = { Text("PDF Work Report Pro") },

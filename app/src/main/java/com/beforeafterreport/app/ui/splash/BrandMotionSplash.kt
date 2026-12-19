@@ -15,7 +15,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -45,6 +47,7 @@ import kotlinx.coroutines.launch
 fun BrandMotionSplash(
     replayKey: Int = 0,
     subtitle: String = "Before and after job reports",
+    applySystemInsets: Boolean = true,
 ) {
     val context = LocalContext.current
     val colors = workColors()
@@ -155,6 +158,7 @@ fun BrandMotionSplash(
         modifier = Modifier
             .fillMaxSize()
             .background(colors.bg)
+            .then(if (applySystemInsets) Modifier.statusBarsPadding().navigationBarsPadding() else Modifier)
             .padding(24.dp),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,

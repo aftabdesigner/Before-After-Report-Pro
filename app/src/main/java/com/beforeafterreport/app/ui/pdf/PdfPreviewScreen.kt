@@ -118,6 +118,7 @@ fun PdfPreviewRoute(
         viewModel.paper { paper = it }
     }
     Scaffold(
+        contentWindowInsets = com.beforeafterreport.core.designsystem.component.standaloneContentInsets(),
         topBar = {
             TopAppBar(
                 title = { Text("PDF preview · $pages pages") },

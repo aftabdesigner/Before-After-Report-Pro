@@ -26,6 +26,7 @@ fun ReviewActivityRoute(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     Scaffold(
+        contentWindowInsets = com.beforeafterreport.core.designsystem.component.standaloneContentInsets(),
         topBar = {
             TopAppBar(
                 title = { Text("Review activity") },

@@ -65,6 +65,7 @@ fun CompareRoute(
     var layout by remember { mutableStateOf(CompareLayout.SLIDER) }
     LaunchedEffect(Unit) { viewModel.load { pair = it } }
     Scaffold(
+        contentWindowInsets = com.beforeafterreport.core.designsystem.component.standaloneContentInsets(),
         topBar = {
             TopAppBar(
                 title = { Text(pair?.areaLabel?.ifBlank { "Compare" } ?: "Compare") },

@@ -150,7 +150,7 @@ fun ReportsDashboardScreen(
             )
         } else {
             LazyColumn(
-                contentPadding = PaddingValues(bottom = 24.dp),
+                contentPadding = PaddingValues(bottom = 28.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 items(state.reports, key = { it.id }, contentType = { "report" }) { report ->

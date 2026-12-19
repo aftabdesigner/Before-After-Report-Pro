@@ -62,6 +62,7 @@ fun AnnotateScreen(
     onDiscard: () -> Unit = onBack,
 ) {
     Scaffold(
+        contentWindowInsets = com.beforeafterreport.core.designsystem.component.standaloneContentInsets(),
         topBar = {
             TopAppBar(
                 title = { Text("Annotate ${state.side.lowercase()}") },
@@ -251,6 +252,7 @@ fun SignatureScreen(
 ) {
     var size by remember { mutableStateOf(IntSize.Zero) }
     Scaffold(
+        contentWindowInsets = com.beforeafterreport.core.designsystem.component.standaloneContentInsets(),
         topBar = {
             TopAppBar(
                 title = { Text(if (state.role == "TECH") "Technician signature" else "Client signature") },

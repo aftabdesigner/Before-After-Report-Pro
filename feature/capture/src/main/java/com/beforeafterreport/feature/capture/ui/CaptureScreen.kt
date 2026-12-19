@@ -79,6 +79,7 @@ fun CaptureScreen(
     }
 
     Scaffold(
+        contentWindowInsets = com.beforeafterreport.core.designsystem.component.standaloneContentInsets(),
         topBar = {
             TopAppBar(
                 title = { Text(if (state.side == PhotoSide.AFTER) "After photo" else "Before photo") },

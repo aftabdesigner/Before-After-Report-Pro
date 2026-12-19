@@ -57,6 +57,7 @@ fun ReportDetailScreen(
     onPreviewPdf: () -> Unit = {},
 ) {
     Scaffold(
+        contentWindowInsets = com.beforeafterreport.core.designsystem.component.standaloneContentInsets(),
         topBar = {
             TopAppBar(
                 title = { Text(state.report?.title ?: "Report") },
