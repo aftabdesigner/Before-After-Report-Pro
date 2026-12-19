@@ -1,0 +1,201 @@
+package com.beforeafterreport.feature.reports.detail
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.unit.dp
+import coil3.compose.AsyncImage
+import com.beforeafterreport.core.database.PhotoSide
+import com.beforeafterreport.core.database.entity.PhotoPairEntity
+import com.beforeafterreport.core.designsystem.component.EmptyState
+import com.beforeafterreport.core.designsystem.component.ErrorState
+import com.beforeafterreport.core.designsystem.component.ReportCard
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ReportDetailScreen(
+    state: ReportDetailUiState,
+    onBack: () -> Unit,
+    onTitleChange: (String) -> Unit,
+    onClientNameChange: (String) -> Unit,
+    onClientAddressChange: (String) -> Unit,
+    onNotesChange: (String) -> Unit,
+    onTechnicianChange: (String) -> Unit,
+    onCaptionChange: (PhotoPairEntity, Boolean, String) -> Unit,
+    onAddPair: () -> Unit,
+    onDeletePair: (Long) -> Unit,
+    onMovePair: (Long, Int) -> Unit,
+    onCapture: (Long, String) -> Unit,
+    onAnnotate: (Long, String) -> Unit,
+    onSignature: (String) -> Unit,
+    onExport: (Boolean) -> Unit,
+) {
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text(state.report?.title ?: "Report") },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                    }
+                },
+            )
+        },
+    ) { padding ->
+        when {
+            state.missing && state.report == null -> {
+                ErrorState(
+                    title = "Report not found",
+                    message = "This report may have been deleted.",
+                    modifier = Modifier.padding(padding),
+                    actionLabel = "Back",
+                    onAction = onBack,
+                )
+            }
+            state.report == null -> {
+                EmptyState(
+                    title = "Loading report",
+                    message = "Opening job details…",
+                    modifier = Modifier.padding(padding),
+                )
+            }
+            else -> {
+                val report = state.report
+                LazyColumn(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(padding)
+                        .padding(horizontal = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    item(key = "fields", contentType = "fields") {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            OutlinedTextField(report.title, onTitleChange, Modifier.fillMaxWidth(), label = { Text("Job title") })
+                            OutlinedTextField(report.clientName, onClientNameChange, Modifier.fillMaxWidth(), label = { Text("Client") })
+                            OutlinedTextField(report.clientAddress, onClientAddressChange, Modifier.fillMaxWidth(), label = { Text("Address") })
+                            OutlinedTextField(report.technicianName, onTechnicianChange, Modifier.fillMaxWidth(), label = { Text("Technician") })
+                            OutlinedTextField(report.notes, onNotesChange, Modifier.fillMaxWidth(), label = { Text("Notes") }, minLines = 3)
+                        }
+                    }
+                    items(state.pairs, key = { it.id }, contentType = { "pair" }) { pair ->
+                        ReportCard {
+                            Text("Photo pair ${pair.sortOrder + 1}", style = MaterialTheme.typography.titleMedium)
+                            Spacer(Modifier.height(8.dp))
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                                PairPhotoSlot(
+                                    label = "Before",
+                                    path = pair.beforePhotoPath,
+                                    caption = pair.beforeCaption,
+                                    onCaption = { onCaptionChange(pair, true, it) },
+                                    onCapture = { onCapture(pair.id, PhotoSide.BEFORE) },
+                                    onAnnotate = { onAnnotate(pair.id, PhotoSide.BEFORE) },
+                                    modifier = Modifier.weight(1f),
+                                )
+                                PairPhotoSlot(
+                                    label = "After",
+                                    path = pair.afterPhotoPath,
+                                    caption = pair.afterCaption,
+                                    onCaption = { onCaptionChange(pair, false, it) },
+                                    onCapture = { onCapture(pair.id, PhotoSide.AFTER) },
+                                    onAnnotate = { onAnnotate(pair.id, PhotoSide.AFTER) },
+                                    modifier = Modifier.weight(1f),
+                                )
+                            }
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                OutlinedButton(onClick = { onMovePair(pair.id, -1) }) { Text("Up") }
+                                OutlinedButton(onClick = { onMovePair(pair.id, 1) }) { Text("Down") }
+                                OutlinedButton(onClick = { onDeletePair(pair.id) }) { Text("Delete") }
+                            }
+                        }
+                    }
+                    item(key = "actions", contentType = "actions") {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            OutlinedButton(onClick = onAddPair, modifier = Modifier.fillMaxWidth()) {
+                                Text("Add photo pair")
+                            }
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                OutlinedButton(onClick = { onSignature("CLIENT") }, modifier = Modifier.weight(1f)) {
+                                    Text(if (report.clientSignaturePath == null) "Client sign" else "Client signed")
+                                }
+                                OutlinedButton(onClick = { onSignature("TECH") }, modifier = Modifier.weight(1f)) {
+                                    Text(if (report.technicianSignaturePath == null) "Tech sign" else "Tech signed")
+                                }
+                            }
+                            if (state.errorMessage != null) {
+                                Text(state.errorMessage, color = MaterialTheme.colorScheme.error)
+                            }
+                            Button(
+                                onClick = { onExport(false) },
+                                enabled = !state.isExporting,
+                                modifier = Modifier.fillMaxWidth(),
+                            ) { Text(if (state.isExporting) "Exporting…" else "Export & Share PDF") }
+                            if (!state.isPro) {
+                                OutlinedButton(
+                                    onClick = { onExport(true) },
+                                    modifier = Modifier.fillMaxWidth(),
+                                ) { Text("Export clean branded PDF (Pro)") }
+                            }
+                            Spacer(Modifier.height(24.dp))
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PairPhotoSlot(
+    label: String,
+    path: String?,
+    caption: String,
+    onCaption: (String) -> Unit,
+    onCapture: () -> Unit,
+    onAnnotate: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier) {
+        Text(label, style = MaterialTheme.typography.labelLarge)
+        if (path.isNullOrBlank()) {
+            OutlinedButton(onClick = onCapture, modifier = Modifier.fillMaxWidth()) { Text("Capture") }
+        } else {
+            AsyncImage(
+                model = path,
+                contentDescription = label,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(120.dp),
+                contentScale = ContentScale.Crop,
+            )
+            Row {
+                OutlinedButton(onClick = onCapture) { Text("Retake") }
+                Spacer(Modifier.size(4.dp))
+                OutlinedButton(onClick = onAnnotate) { Text("Annotate") }
+            }
+        }
+        OutlinedTextField(caption, onCaption, Modifier.fillMaxWidth(), label = { Text("Caption") }, singleLine = true)
+    }
+}
