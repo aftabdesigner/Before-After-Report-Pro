@@ -25,3 +25,6 @@ data object ReviewActivityRoute
 
 @Serializable
 data object LanguagePickerRoute
+
+@Serializable
+data object MotionPreviewRoute

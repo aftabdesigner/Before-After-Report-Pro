@@ -58,6 +58,10 @@ fun CaptureScreen(
     onGpsToggle: (Boolean) -> Unit,
     onCapture: () -> Unit,
     onImport: (Uri) -> Unit,
+    onGridToggle: () -> Unit = {},
+    onRotate: () -> Unit = {},
+    onRetake: () -> Unit = {},
+    onConfirmReview: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val permissionLauncher = rememberLauncherForActivityResult(
@@ -126,7 +130,25 @@ fun CaptureScreen(
                                 contentDescription = "Before ghost overlay",
                                 modifier = Modifier
                                     .fillMaxSize()
-                                    .alpha(state.ghostOpacity),
+                                    .alpha(0.4f),
+                                contentScale = ContentScale.Crop,
+                            )
+                        }
+                        if (state.gridEnabled) {
+                            androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
+                                val stepX = size.width / 3f
+                                val stepY = size.height / 3f
+                                for (i in 1..2) {
+                                    drawLine(androidx.compose.ui.graphics.Color.White.copy(alpha = 0.7f), androidx.compose.ui.geometry.Offset(stepX * i, 0f), androidx.compose.ui.geometry.Offset(stepX * i, size.height), 2f)
+                                    drawLine(androidx.compose.ui.graphics.Color.White.copy(alpha = 0.7f), androidx.compose.ui.geometry.Offset(0f, stepY * i), androidx.compose.ui.geometry.Offset(size.width, stepY * i), 2f)
+                                }
+                            }
+                        }
+                        if (state.reviewPath != null) {
+                            AsyncImage(
+                                model = state.reviewPath,
+                                contentDescription = "Captured photo review",
+                                modifier = Modifier.fillMaxSize(),
                                 contentScale = ContentScale.Crop,
                             )
                         }
@@ -145,6 +167,17 @@ fun CaptureScreen(
                         onClick = { onSideChange(PhotoSide.AFTER) },
                         label = { Text("After") },
                     )
+                    FilterChip(selected = state.gridEnabled, onClick = onGridToggle, label = { Text("Grid") })
+                    FilterChip(selected = state.rotationDegrees != 0f, onClick = onRotate, label = { Text("Rotate") })
+                }
+                if (state.locationDeniedHint) {
+                    Text("Location permission denied. You can type the job address in the report.")
+                }
+                if (state.reviewPath != null) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                        OutlinedButton(onClick = onRetake, modifier = Modifier.weight(1f)) { Text("Retake") }
+                        Button(onClick = onConfirmReview, modifier = Modifier.weight(1f)) { Text("Use photo") }
+                    }
                 }
                 if (state.side == PhotoSide.AFTER) {
                     Text("Before ghost overlay ${(state.ghostOpacity * 100).toInt()}%")

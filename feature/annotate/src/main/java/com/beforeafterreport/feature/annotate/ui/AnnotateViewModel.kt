@@ -14,6 +14,7 @@ import com.beforeafterreport.core.common.dispatchers.IoDispatcher
 import com.beforeafterreport.core.database.PhotoSide
 import com.beforeafterreport.core.database.ReportRepository
 import com.beforeafterreport.feature.annotate.model.AnnotationCodec
+import com.beforeafterreport.feature.annotate.model.AnnotationHistory
 import com.beforeafterreport.feature.annotate.model.AnnotationShape
 import com.beforeafterreport.feature.annotate.model.AnnotationType
 import com.beforeafterreport.feature.annotate.model.NormPoint
@@ -42,6 +43,9 @@ data class AnnotateUiState(
     val comparison: Float = 0.5f,
     val pendingText: String = "",
     val missingPhoto: Boolean = false,
+    val canUndo: Boolean = false,
+    val canRedo: Boolean = false,
+    val originalPhotoPath: String? = null,
 )
 
 sealed interface AnnotateEvent {
@@ -59,6 +63,7 @@ class AnnotateViewModel @Inject constructor(
         ?: savedStateHandle.get<String>("pairId")?.toLongOrNull() ?: 0L
     private val side: String = savedStateHandle.get<String>("side") ?: PhotoSide.BEFORE
 
+    private var history = AnnotationHistory()
     private val _uiState = MutableStateFlow(AnnotateUiState(side = side))
     val uiState: StateFlow<AnnotateUiState> = _uiState.asStateFlow()
     private val eventsChannel = Channel<AnnotateEvent>(Channel.BUFFERED)
@@ -67,15 +72,24 @@ class AnnotateViewModel @Inject constructor(
     init {
         viewModelScope.launch(io) {
             val pair = repository.getPair(pairId)
-            val path = if (side == PhotoSide.AFTER) pair?.afterPhotoPath else pair?.beforePhotoPath
+            val original = if (side == PhotoSide.AFTER) {
+                pair?.afterOriginalPath ?: pair?.afterPhotoPath
+            } else {
+                pair?.beforeOriginalPath ?: pair?.beforePhotoPath
+            }
             val existing = repository.annotationsForPairSide(pairId, side)
+            val decoded = AnnotationCodec.decodeAll(existing.map { entity -> entity.payloadJson })
+            history = AnnotationHistory(decoded)
             _uiState.update {
                 it.copy(
-                    photoPath = path,
+                    photoPath = original,
+                    originalPhotoPath = original,
                     beforePath = pair?.beforePhotoPath,
                     afterPath = pair?.afterPhotoPath,
-                    shapes = AnnotationCodec.decodeAll(existing.map { entity -> entity.payloadJson }),
-                    missingPhoto = path.isNullOrBlank(),
+                    shapes = decoded,
+                    missingPhoto = original.isNullOrBlank(),
+                    canUndo = history.canUndo(),
+                    canRedo = history.canRedo(),
                 )
             }
         }
@@ -86,17 +100,37 @@ class AnnotateViewModel @Inject constructor(
     fun onPendingText(value: String) = _uiState.update { it.copy(pendingText = value) }
 
     fun addShape(shape: AnnotationShape) {
-        _uiState.update { it.copy(shapes = it.shapes + shape) }
+        history.push(_uiState.value.shapes + shape)
+        syncHistory()
     }
 
     fun undo() {
-        _uiState.update { state ->
-            if (state.shapes.isEmpty()) state else state.copy(shapes = state.shapes.dropLast(1))
-        }
+        history.undo()
+        syncHistory()
+    }
+
+    fun redo() {
+        history.redo()
+        syncHistory()
     }
 
     fun clear() {
+        history.push(emptyList())
+        syncHistory()
+    }
+
+    fun discard() {
         _uiState.update { it.copy(shapes = emptyList()) }
+    }
+
+    private fun syncHistory() {
+        _uiState.update {
+            it.copy(
+                shapes = history.current,
+                canUndo = history.canUndo(),
+                canRedo = history.canRedo(),
+            )
+        }
     }
 
     fun save() {

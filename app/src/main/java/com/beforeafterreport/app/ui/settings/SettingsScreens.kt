@@ -51,6 +51,7 @@ fun SettingsScreen(
     onReview: () -> Unit,
     onBackup: () -> Unit,
     onPaywall: () -> Unit,
+    onMotionPreview: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val colors = workColors()
@@ -98,6 +99,7 @@ fun SettingsScreen(
             }
             WorkSecondaryButton("Replay first launch", onReplay, Modifier.fillMaxWidth())
             WorkSecondaryButton("Review activity", onReview, Modifier.fillMaxWidth())
+            WorkSecondaryButton("Motion preview", onMotionPreview, Modifier.fillMaxWidth())
             WorkSecondaryButton("Export local JSON backup", onBackup, Modifier.fillMaxWidth())
             WorkSecondaryButton("Privacy policy", {
                 context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://beforeafterreport.app/privacy")))

@@ -17,6 +17,7 @@ fun SettingsRoute(
     onLanguage: () -> Unit = {},
     onReview: () -> Unit = {},
     onPaywall: (String) -> Unit = {},
+    onMotionPreview: () -> Unit = {},
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -36,6 +37,7 @@ fun SettingsRoute(
         onReview = onReview,
         onBackup = { viewModel.exportBackup() },
         onPaywall = { onPaywall("PLAN") },
+        onMotionPreview = onMotionPreview,
     )
 }
 

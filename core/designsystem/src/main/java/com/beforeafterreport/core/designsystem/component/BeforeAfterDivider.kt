@@ -47,7 +47,7 @@ fun BeforeAfterDivider(
     var split by remember { mutableFloatStateOf(initialSplit.coerceIn(0.08f, 0.92f)) }
     BoxWithConstraints(
         modifier = modifier
-            .clip(RoundedCornerShape(WorkDimens.HeroRadius))
+            .clip(RoundedCornerShape(21.dp))
             .clipToBounds()
             .pointerInput(Unit) {
                 detectHorizontalDragGestures { change, _ ->

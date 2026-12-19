@@ -58,6 +58,8 @@ fun AnnotateScreen(
     onUndo: () -> Unit,
     onClear: () -> Unit,
     onSave: () -> Unit,
+    onRedo: () -> Unit = {},
+    onDiscard: () -> Unit = onBack,
 ) {
     Scaffold(
         topBar = {
@@ -115,7 +117,8 @@ fun AnnotateScreen(
             ComparisonPreview(state.beforePath, state.afterPath, state.comparison)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                 OutlinedButton(onClick = onUndo, modifier = Modifier.weight(1f)) { Text("Undo") }
-                OutlinedButton(onClick = onClear, modifier = Modifier.weight(1f)) { Text("Clear") }
+                OutlinedButton(onClick = onRedo, modifier = Modifier.weight(1f)) { Text("Redo") }
+                OutlinedButton(onClick = onDiscard, modifier = Modifier.weight(1f)) { Text("Discard") }
                 Button(onClick = onSave, modifier = Modifier.weight(1f)) { Text("Save") }
             }
         }

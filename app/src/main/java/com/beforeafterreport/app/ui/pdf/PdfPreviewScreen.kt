@@ -66,8 +66,6 @@ class PdfPreviewViewModel @Inject constructor(
             val file = generator.generate(PdfExportRequest(reportId, isPro, sideBySide = true))
             if (file != null && share) {
                 PdfShareHelper.share(context, file, "${context.packageName}.fileprovider")
-                val report = repository.getReport(reportId)
-                if (report != null) repository.updateReport(report.copy(status = ReportStatus.SENT))
             }
             onDone(file)
         }
@@ -81,6 +79,13 @@ class PdfPreviewViewModel @Inject constructor(
 
     fun paper(onPaper: (String) -> Unit) {
         viewModelScope.launch(io) { onPaper(preferences.paperSize.first()) }
+    }
+
+    fun markSent() {
+        viewModelScope.launch(io) {
+            val report = repository.getReport(reportId) ?: return@launch
+            repository.updateReport(report.copy(status = ReportStatus.SENT))
+        }
     }
 
     fun logFeedback(sample: Boolean, ready: Boolean, reason: String?) {
@@ -139,6 +144,9 @@ fun PdfPreviewRoute(
             WorkPrimaryButton("Share PDF", {
                 viewModel.export(share = true) { feedback = it != null }
             })
+            WorkSecondaryButton("Mark as sent", {
+                viewModel.markSent()
+            }, Modifier.fillMaxWidth())
             if (feedback) {
                 Text("Is this PDF ready to send to your client?")
                 WorkPrimaryButton("Yes, client-ready", {

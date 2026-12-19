@@ -204,7 +204,6 @@ class ReportDetailViewModel @Inject constructor(
                 } else {
                     analytics.logEvent(AnalyticsEvents.REPORT_PDF_EXPORT_SUCCESS)
                     PdfShareHelper.share(context, file, "${context.packageName}.fileprovider")
-                    updateReport { it.copy(status = ReportStatus.COMPLETE) }
                 }
             } catch (e: CancellationException) {
                 throw e

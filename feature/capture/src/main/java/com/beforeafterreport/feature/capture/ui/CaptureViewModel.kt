@@ -45,6 +45,10 @@ data class CaptureUiState(
     val cameraPermissionGranted: Boolean = false,
     val isSaving: Boolean = false,
     val errorMessage: String? = null,
+    val gridEnabled: Boolean = false,
+    val rotationDegrees: Float = 0f,
+    val reviewPath: String? = null,
+    val locationDeniedHint: Boolean = false,
 )
 
 sealed interface CaptureEvent {
@@ -124,7 +128,30 @@ class CaptureViewModel @Inject constructor(
     }
 
     fun onGpsToggle(enabled: Boolean) {
-        _uiState.update { it.copy(gpsEnabled = enabled) }
+        val denied = enabled && locationHelper.lastKnown() == null
+        _uiState.update {
+            it.copy(
+                gpsEnabled = enabled && !denied,
+                locationDeniedHint = denied,
+                errorMessage = if (denied) "Location unavailable. Enter the job address manually in the report." else it.errorMessage,
+            )
+        }
+    }
+
+    fun onGridToggle() {
+        _uiState.update { it.copy(gridEnabled = !it.gridEnabled) }
+    }
+
+    fun onRotate() {
+        _uiState.update { it.copy(rotationDegrees = (it.rotationDegrees + 90f) % 360f) }
+    }
+
+    fun retake() {
+        _uiState.update { it.copy(reviewPath = null) }
+    }
+
+    fun confirmReview() {
+        viewModelScope.launch { eventsChannel.send(CaptureEvent.Saved) }
     }
 
     fun capture() {
@@ -181,6 +208,7 @@ class CaptureViewModel @Inject constructor(
         val updated = if (state.side == PhotoSide.AFTER) {
             pair.copy(
                 afterPhotoPath = stamped,
+                afterOriginalPath = pair.afterOriginalPath ?: stamped,
                 capturedAt = System.currentTimeMillis(),
                 latitude = location?.first,
                 longitude = location?.second,
@@ -188,6 +216,7 @@ class CaptureViewModel @Inject constructor(
         } else {
             pair.copy(
                 beforePhotoPath = stamped,
+                beforeOriginalPath = pair.beforeOriginalPath ?: stamped,
                 capturedAt = System.currentTimeMillis(),
                 latitude = location?.first,
                 longitude = location?.second,
@@ -198,8 +227,13 @@ class CaptureViewModel @Inject constructor(
             if (state.side == PhotoSide.AFTER) AnalyticsEvents.AFTER_PHOTO_CAPTURED
             else AnalyticsEvents.BEFORE_PHOTO_CAPTURED,
         )
-        _uiState.update { it.copy(isSaving = false, beforePhotoPath = updated.beforePhotoPath) }
-        eventsChannel.send(CaptureEvent.Saved)
+        _uiState.update {
+            it.copy(
+                isSaving = false,
+                beforePhotoPath = updated.beforePhotoPath,
+                reviewPath = stamped,
+            )
+        }
     }
 
     private suspend fun takePicture(output: ImageCapture.OutputFileOptions): Boolean =

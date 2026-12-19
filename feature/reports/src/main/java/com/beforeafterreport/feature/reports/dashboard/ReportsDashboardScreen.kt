@@ -35,6 +35,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.beforeafterreport.core.database.entity.ReportEntity
 import com.beforeafterreport.core.designsystem.component.BeforeAfterDivider
@@ -63,7 +64,7 @@ fun ReportsDashboardScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(colors.bg)
-            .padding(horizontal = 16.dp),
+            .padding(horizontal = 18.dp),
     ) {
         Spacer(Modifier.height(12.dp))
         Text(
@@ -72,7 +73,16 @@ fun ReportsDashboardScreen(
             color = colors.mut,
         )
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text("Reports", style = MaterialTheme.typography.headlineMedium, color = colors.ink, modifier = Modifier.weight(1f))
+            Text(
+                "Reports",
+                style = MaterialTheme.typography.headlineMedium.copy(
+                    fontFamily = com.beforeafterreport.core.designsystem.theme.SpaceGrotesk,
+                    fontSize = 34.sp,
+                    fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                ),
+                color = colors.ink,
+                modifier = Modifier.weight(1f),
+            )
         }
         Spacer(Modifier.height(8.dp))
         WorkPrimaryButton("+ New report", onNewReport)
@@ -83,7 +93,7 @@ fun ReportsDashboardScreen(
             Column(
                 Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(WorkDimens.HeroRadius))
+                    .clip(RoundedCornerShape(21.dp))
                     .background(colors.paper)
                     .padding(12.dp),
             ) {

@@ -15,6 +15,7 @@ import com.beforeafterreport.app.ui.home.HomeTab
 import com.beforeafterreport.app.ui.onboarding.OnboardingRoute as OnboardingScreenRoute
 import com.beforeafterreport.app.ui.pdf.PdfPreviewRoute
 import com.beforeafterreport.app.ui.settings.CompanyProfileRoute
+import com.beforeafterreport.app.ui.motion.MotionPreviewRoute as MotionPreviewScreenRoute
 import com.beforeafterreport.app.ui.settings.ReviewActivityRoute
 import com.beforeafterreport.app.ui.splash.SplashRoute
 import com.beforeafterreport.feature.annotate.navigation.AnnotateRoute
@@ -77,6 +78,7 @@ fun AppNavHost() {
                 },
                 onLanguage = { navController.navigate(OnboardingRoute) },
                 onReview = { navController.navigate(ReviewActivityRoute) },
+                onMotionPreview = { navController.navigate(MotionPreviewRoute) },
             )
         }
         composable<ReportDetailRoute> { entry ->
@@ -120,6 +122,9 @@ fun AppNavHost() {
         }
         composable<ReviewActivityRoute> {
             ReviewActivityRoute(onBack = { navController.popBackStack() })
+        }
+        composable<MotionPreviewRoute> {
+            MotionPreviewScreenRoute(onBack = { navController.popBackStack() })
         }
     }
 }

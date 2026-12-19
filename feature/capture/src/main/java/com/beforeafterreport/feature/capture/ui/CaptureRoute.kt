@@ -39,5 +39,9 @@ fun CaptureRoute(
         onGpsToggle = viewModel::onGpsToggle,
         onCapture = viewModel::capture,
         onImport = viewModel::importFromGallery,
+        onGridToggle = viewModel::onGridToggle,
+        onRotate = viewModel::onRotate,
+        onRetake = viewModel::retake,
+        onConfirmReview = viewModel::confirmReview,
     )
 }

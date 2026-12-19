@@ -1,6 +1,8 @@
 package com.beforeafterreport.app.ui.compare
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -8,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
@@ -20,11 +23,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import coil3.compose.AsyncImage
 import com.beforeafterreport.core.common.dispatchers.IoDispatcher
 import com.beforeafterreport.core.database.ReportRepository
 import com.beforeafterreport.core.database.entity.PhotoPairEntity
@@ -33,6 +38,8 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+
+enum class CompareLayout { SLIDER, SIDE_BY_SIDE, STACKED }
 
 @HiltViewModel
 class CompareViewModel @Inject constructor(
@@ -55,6 +62,7 @@ fun CompareRoute(
     viewModel: CompareViewModel = hiltViewModel(),
 ) {
     var pair by remember { mutableStateOf<PhotoPairEntity?>(null) }
+    var layout by remember { mutableStateOf(CompareLayout.SLIDER) }
     LaunchedEffect(Unit) { viewModel.load { pair = it } }
     Scaffold(
         topBar = {
@@ -69,11 +77,27 @@ fun CompareRoute(
         },
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).padding(16.dp)) {
-            BeforeAfterDivider(
-                beforeModel = pair?.beforePhotoPath,
-                afterModel = pair?.afterPhotoPath,
-                modifier = Modifier.fillMaxWidth().height(420.dp),
-            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FilterChip(selected = layout == CompareLayout.SLIDER, onClick = { layout = CompareLayout.SLIDER }, label = { Text("Slider") })
+                FilterChip(selected = layout == CompareLayout.SIDE_BY_SIDE, onClick = { layout = CompareLayout.SIDE_BY_SIDE }, label = { Text("Side-by-side") })
+                FilterChip(selected = layout == CompareLayout.STACKED, onClick = { layout = CompareLayout.STACKED }, label = { Text("Stacked") })
+            }
+            when (layout) {
+                CompareLayout.SLIDER -> BeforeAfterDivider(
+                    beforeModel = pair?.beforePhotoPath,
+                    afterModel = pair?.afterPhotoPath,
+                    modifier = Modifier.fillMaxWidth().height(420.dp),
+                    initialSplit = 0.5f,
+                )
+                CompareLayout.SIDE_BY_SIDE -> Row(Modifier.fillMaxWidth().height(420.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    AsyncImage(pair?.beforePhotoPath, "Before", Modifier.weight(1f).fillMaxSize(), contentScale = ContentScale.Crop)
+                    AsyncImage(pair?.afterPhotoPath, "After", Modifier.weight(1f).fillMaxSize(), contentScale = ContentScale.Crop)
+                }
+                CompareLayout.STACKED -> Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    AsyncImage(pair?.beforePhotoPath, "Before", Modifier.fillMaxWidth().height(200.dp), contentScale = ContentScale.Crop)
+                    AsyncImage(pair?.afterPhotoPath, "After", Modifier.fillMaxWidth().height(200.dp), contentScale = ContentScale.Crop)
+                }
+            }
         }
     }
 }

@@ -36,6 +36,11 @@ fun AnnotateRoute(
         onUndo = viewModel::undo,
         onClear = viewModel::clear,
         onSave = viewModel::save,
+        onRedo = viewModel::redo,
+        onDiscard = {
+            viewModel.discard()
+            onBack()
+        },
     )
 }
 
